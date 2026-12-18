@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 3 · Pick your interactions · Design your own stylesheet</title>
+<meta name="claude:search" content="A live gallery and starter kit for designing your own CSS stylesheet: semantic colour tokens, a type and spacing scale, motion tokens and 40 working micro-interactions such as an odometer, text decode, toast stack, swipe actions, drag to reorder and a theme wipe. Each card is a working demo with when to use it. Like a design system reference page or a UI motion library.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/interactions.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  body { overflow-x: clip; }
+  section { padding: var(--ds-space-8) 0 var(--ds-space-6); border-top: 1px solid var(--ds-line); scroll-margin-top: 80px; }
+  .sec-head { display: grid; gap: var(--ds-space-2); margin-bottom: var(--ds-space-6); max-width: 720px; }
+  .sec-head > .ds-meta, .hero .ds-pill { justify-self: start; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--ds-space-4); }
+  .demo { display: flex; flex-direction: column; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); overflow: hidden; }
+  .stage.pad { padding-bottom: 64px; }
+  .stage { position: relative; min-height: 210px; display: grid; place-items: center; padding: var(--ds-space-5); background: var(--ds-surface-2); background-image: radial-gradient(color-mix(in srgb, var(--ds-ink) 9%, transparent) 1px, transparent 1px); background-size: 16px 16px; }
+  .info { display: grid; gap: var(--ds-space-1); padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-5); border-top: 1px solid var(--ds-line); }
+  .info h3 { display: flex; gap: var(--ds-space-2); align-items: baseline; }
+  .info h3 span { font: 500 var(--ds-text-xs) var(--ds-font-mono); color: var(--ds-accent); }
+  .info p { font-size: var(--ds-text-sm); }
+  .info .ds-meta { margin-top: var(--ds-space-1); }
+  .row { display: flex; gap: var(--ds-space-2); align-items: center; flex-wrap: wrap; justify-content: center; }
+  .tile { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); padding: var(--ds-space-3) var(--ds-space-4); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-step="pick">
+<header id="site-head"></header>
+
+<main class="wrap">
+  <style>
+    .page-intro .row { justify-content: flex-start; margin-top: var(--ds-space-2); }
+    .jump { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--ds-space-5); }
+    .jump a { padding: 6px 12px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-pill, 999px); color: var(--ds-ink-2); text-decoration: none; font-size: var(--ds-text-sm); background: var(--ds-surface); }
+    .jump a:hover { color: var(--ds-ink); border-color: var(--ds-ink-3); }
+    .pick { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: var(--ds-space-3); padding: 0 14px; border: 1.5px dashed var(--ds-line); border-radius: var(--ds-radius-md); background: none; color: var(--ds-ink); font: 600 var(--ds-text-sm) var(--ds-font-body); cursor: pointer; transition: background var(--ds-dur-fast) var(--ds-ease-out), border-color var(--ds-dur-fast) var(--ds-ease-out); }
+    .pick:hover { border-color: var(--ds-accent); }
+    .pick[aria-pressed="true"] { border-style: solid; border-color: var(--ds-accent); background: var(--ds-accent-soft); color: var(--ds-accent); }
+    .demo.is-picked { border-color: var(--ds-accent); box-shadow: 0 0 0 1px var(--ds-accent); }
+    .next-bar .clear { border: 0; background: none; color: var(--ds-ink-2); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+  </style>
+  <div class="page-intro">
+    <span class="kicker"><span class="ds-pill ds-pill--accent">Step 3 of 4</span>About 3 minutes</span>
+    <h1>Pick the interactions you want.</h1>
+    <p>Try any card: they're all live. Press <b>＋ Add</b> on the ones you like. You'll get the code for just those in the next step. Fewer is better: pick 5 to 10.</p>
+    <div class="row">
+      <button class="ds-btn ds-btn--primary" id="starter" type="button">Not sure? Add the starter set (8)</button>
+    </div>
+    <nav class="jump" aria-label="Jump to a group"><a href="#feedback">Feedback</a><a href="#controls">Controls</a><a href="#transitions">Transitions</a><a href="#manipulation">Manipulation</a><a href="#data">Data</a><a href="#navigation">Navigation</a><a href="#laws">UX laws</a></nav>
+  </div>
+
+  <!-- FEEDBACK -->
+  <style>
+    .ds-swipe-actions .a1 { background: var(--ds-ink-2); }
+    .ds-swipe-actions .a2 { background: var(--ds-bad); }
+    .heart svg { width: 18px; height: 18px; fill: currentColor; }
+  </style>
+  <section id="feedback">
+    <div class="sec-head">
+      <span class="ds-meta">Feedback</span>
+      <h2>Every action gets an answer.</h2>
+      <p>The control the person touched is the one that should respond. Answer in under 100ms, finish in under 400ms.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="pulse">
+        <div class="stage"><button class="ds-btn ds-btn--primary ds-pulse" data-ds="pulse" type="button" style="min-width:140px"><span class="ds-swap"><span>Save changes</span><span>✓ Saved</span></span></button></div>
+        <div class="info"><h3>Pulse to confirm</h3><p>The button itself turns green and pulses once. Use for saves and submits where the result isn't otherwise visible.</p><span class="ds-meta">click · slow 400ms · ease-out</span></div>
+      </article>
+      <article class="demo" data-id="crossfade">
+        <div class="stage"><button class="ds-btn" data-ds="swap" data-target="#copyicon" type="button" aria-pressed="false"><span class="ds-swap" id="copyicon" data-revert="1600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ds-ok)" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></span>Copy link</button></div>
+        <div class="info"><h3>Crossfade icons with blur</h3><p>Copy becomes a tick through scale and blur instead of a hard cut. Use for any two-state icon.</p><span class="ds-meta">click · base 240ms · scale 0.5 + blur 4px</span></div>
+      </article>
+      <article class="demo" data-id="check">
+        <div class="stage"><button class="ds-btn ds-btn--quiet" data-ds="check" data-target="#chk" type="button" aria-label="Draw the checkmark"><svg class="ds-check is-drawn" id="chk" width="88" height="88" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg></button></div>
+        <div class="info"><h3>Checkmark draw</h3><p>The ring draws, then the tick. Use for completion screens and finished uploads. Click it to replay.</p><span class="ds-meta">event · slow 400ms + base 240ms</span></div>
+      </article>
+      <article class="demo" data-id="toast">
+        <div class="stage" style="align-items:start"><button class="ds-btn" data-ds="toast" data-target="#toasts" data-text="Changes saved" type="button">Add a toast</button><div class="ds-toasts" id="toasts" aria-live="polite"></div></div>
+        <div class="info"><h3>Toast stack</h3><p>New toasts push older ones back into a pile. Hover the pile to fan it out. Three at most, four seconds each.</p><span class="ds-meta">event · base 240ms · max 3</span></div>
+      </article>
+      <article class="demo" data-id="livedot">
+        <div class="stage"><div class="row"><span class="ds-pill ds-pill--ok"><span class="ds-live" aria-hidden="true"></span>Online</span><span class="ds-pill ds-pill--warn">Degraded</span><span class="ds-pill ds-pill--bad">Offline</span></div></div>
+        <div class="info"><h3>Live dot</h3><p>A slow ripple for things that are live right now. Reserve it: a page with five pulsing dots has none.</p><span class="ds-meta">ambient · 2s loop · status only</span></div>
+      </article>
+      <article class="demo" data-id="optimistic">
+        <div class="stage"><div class="row"><button class="ds-btn ds-optimistic heart" data-ds="optimistic" aria-pressed="false" aria-label="Save" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="ds-n">128</span><span class="ds-sync" aria-hidden="true"></span></button></div></div>
+        <div class="info"><h3>Optimistic update</h3><p>The count changes the moment you tap, and a small dot shows it is still syncing. That's the Doherty threshold in practice: answer before the server does.</p><span class="ds-meta">click · instant · sync shown separately</span></div>
+      </article>
+      <article class="demo" data-id="handoff">
+        <div class="stage pad"><div class="ds-handoff" id="handoff" data-auto style="width:100%;max-width:260px">
+          <div class="ds-handoff-skel tile" aria-hidden="true" style="display:grid;gap:10px"><div class="ds-skeleton" style="height:96px"></div><div class="ds-skeleton" style="height:14px;width:60%"></div><div class="ds-skeleton" style="height:10px;width:85%"></div></div>
+          <div class="ds-handoff-real tile" style="display:grid;gap:10px"><div style="height:96px;border-radius:var(--ds-radius-sm);background:linear-gradient(135deg,color-mix(in srgb,var(--ds-warn) 70%,#fff),var(--ds-warn))"></div><b style="font-size:var(--ds-text-sm)">Halo lamp · Studio</b><span class="ds-meta">Ships in 2 days</span></div>
+        </div><button class="ds-btn ds-btn--quiet" data-ds="handoff" data-target="#handoff" type="button" data-demo style="position:absolute;right:10px;bottom:10px">Reload</button></div>
+        <div class="info"><h3>Skeleton handoff</h3><p>The skeleton has the same shapes as the real card, so when content arrives it fades in place and nothing on the page moves.</p><span class="ds-meta">load · slow 400ms · blur 6px → 0</span></div>
+      </article>
+      <article class="demo" data-id="progress">
+        <div class="stage"><button class="ds-btn ds-btn--primary ds-progress-btn" data-ds="progress" data-busy="Exporting" data-done="✓ Exported" type="button"><span>Export report</span></button></div>
+        <div class="info"><h3>Button to progress</h3><p>The button you pressed becomes the progress bar for that job, so people watch the same spot they clicked.</p><span class="ds-meta">click · per step · fill from the left</span></div>
+      </article>
+      <article class="demo" data-id="heart">
+        <div class="stage"><button class="ds-heart" data-ds="heart" aria-pressed="false" aria-label="Like" type="button"><svg viewBox="0 0 24 22" aria-hidden="true">
+          <defs><clipPath id="heartclip"><path d="M12 21s-8.5-5.2-10.6-10.2C-0.2 6.9 2.3 1.5 6.8 1.5c2.4 0 4 1.3 5.2 3 1.2-1.7 2.8-3 5.2-3 4.5 0 7 5.4 5.4 9.3C20.5 15.8 12 21 12 21z"/></clipPath></defs>
+          <g clip-path="url(#heartclip)"><g class="liquid"><path class="wave" d="M0 4 Q3 1.5 6 4 T12 4 T18 4 T24 4 T30 4 T36 4 T42 4 T48 4 V30 H0 Z"/></g></g>
+          <path class="outline" d="M12 21s-8.5-5.2-10.6-10.2C-0.2 6.9 2.3 1.5 6.8 1.5c2.4 0 4 1.3 5.2 3 1.2-1.7 2.8-3 5.2-3 4.5 0 7 5.4 5.4 9.3C20.5 15.8 12 21 12 21z"/>
+        </svg></button></div>
+        <div class="info"><h3>Liquid heart</h3><p>The heart fills from the bottom like liquid, then pops once. Save it for the one emotional action on a screen.</p><span class="ds-meta">click · 600ms fill · spring pop</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <style>
+    .card-mini { width: 100%; max-width: 280px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  </style>
+  <section id="controls">
+    <div class="sec-head">
+      <span class="ds-meta">Controls</span>
+      <h2>Small controls, felt in the hand.</h2>
+      <p>Switches, segmented controls and sliders are touched hundreds of times a day. A few milliseconds of physical behaviour here is what makes a product feel expensive.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="toggle">
+        <div class="stage"><div class="tile card-mini"><span>Email alerts</span><button class="ds-toggle" role="switch" aria-checked="true" aria-label="Email alerts" data-ds="toggle" type="button"></button></div></div>
+        <div class="info"><h3>Toggle squash</h3><p>Press and hold: the thumb stretches toward where it's going, then springs across on release. It feels like a real switch.</p><span class="ds-meta">press · fast 160ms stretch · spring 240ms</span></div>
+      </article>
+      <article class="demo" data-id="hold">
+        <div class="stage"><button class="ds-btn ds-hold" data-hold="1200" data-done="Deleted" type="button" aria-label="Hold to delete project"><span class="ds-hold-label">Hold to delete</span></button></div>
+        <div class="info"><h3>Hold to confirm</h3><p>For destructive actions: the button fills while held and drains if you let go early. No "are you sure?" dialog. Space or Enter held down works too.</p><span class="ds-meta">hold · 1200ms linear · drains in 240ms</span></div>
+      </article>
+      <article class="demo" data-id="magnet">
+        <div class="stage"><div class="ds-magnet" data-strength="0.35"><button class="ds-btn ds-btn--primary" type="button" style="border-radius:999px;padding:0 22px"><span>Get started →</span></button></div></div>
+        <div class="info"><h3>Magnetic button</h3><p>The main call to action leans toward the pointer and the label leans further. Use it once per page, and only for mouse users.</p><span class="ds-meta">pointer · strength 0.35 · spring back</span></div>
+      </article>
+      <article class="demo" data-id="segment">
+        <div class="stage"><div class="ds-segment" role="radiogroup" aria-label="Range"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" aria-checked="true" type="button">Day</button><button role="radio" aria-checked="false" type="button">Week</button><button role="radio" aria-checked="false" type="button">Month</button><button role="radio" aria-checked="false" type="button">Year</button></div></div>
+        <div class="info"><h3>Tap pill glide</h3><p>The selected pill slides to the new option and stretches slightly in flight, so the eye follows the change.</p><span class="ds-meta">click · spring 400ms · arrow keys</span></div>
+      </article>
+      <article class="demo" data-id="search">
+        <div class="stage"><div class="ds-search"><button type="button" aria-label="Search" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" aria-label="Search products" placeholder="Search products"></div></div>
+        <div class="info"><h3>Search expand</h3><p>The icon opens into a field right where it is, and the cursor lands inside. Escape closes it; an empty field closes itself.</p><span class="ds-meta">click · base 240ms · focus after 160ms</span></div>
+      </article>
+      <article class="demo" data-id="tilt">
+        <div class="stage"><label class="ds-tilt"><span class="ds-sr">Volume</span><output aria-hidden="true">40</output><input type="range" min="0" max="100" value="40"></label></div>
+        <div class="info"><h3>Velocity tilt</h3><p>Drag fast and the value bubble leans with the motion, then rights itself. It makes a slider feel like it has weight.</p><span class="ds-meta">drag · tilt ±24° · decays per frame</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TRANSITIONS -->
+  <style>
+    .pic { width: 100%; max-width: 280px; aspect-ratio: 16/10; border-radius: var(--ds-radius-md); overflow: hidden; }
+    .pic > div { width: 100%; height: 100%; background: radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--ds-warn) 80%, #fff) 0 12%, transparent 13%), linear-gradient(170deg, transparent 55%, color-mix(in srgb, var(--ds-accent) 70%, #000) 56%), linear-gradient(160deg, transparent 45%, color-mix(in srgb, var(--ds-accent) 45%, #fff) 46%), linear-gradient(180deg, color-mix(in srgb, var(--ds-accent) 18%, #fff), color-mix(in srgb, var(--ds-warn) 30%, #fff)); }
+    .stagegrid { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
+    .stagegrid button { height: 64px; border-radius: var(--ds-radius-md); border: 1px solid var(--ds-line); background: var(--ds-surface); cursor: pointer; font: 600 var(--ds-text-xs) var(--ds-font-body); color: var(--ds-ink-2); }
+    .wipebox { width: 100%; max-width: 280px; padding: var(--ds-space-4); border-radius: var(--ds-radius-lg); border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-ink); }
+    .ds-carousel > div { width: 120px; height: 150px; border-radius: var(--ds-radius-lg); display: grid; place-items: end start; padding: 12px; color: #fff; font: 600 var(--ds-text-sm) var(--ds-font-body); }
+    .ds-collapse .tile { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  </style>
+  <section id="transitions">
+    <div class="sec-head">
+      <span class="ds-meta">Transitions</span>
+      <h2>Keep people in the same place.</h2>
+      <p>Change the thing they are looking at instead of replacing the screen around it. Motion should explain where something came from and where it went.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="expand">
+        <div class="stage"><div class="ds-expand tile" style="width:100%;max-width:280px" data-open="false"><div class="row" style="justify-content:space-between"><b>Project brief</b><button class="ds-btn ds-btn--quiet" data-ds="expand" aria-expanded="false" type="button">Details</button></div><div><div style="padding-top:10px;display:grid;gap:6px"><p style="font-size:var(--ds-text-sm)">Owner · Design team</p><p style="font-size:var(--ds-text-sm)">Due · Friday</p></div></div></div></div>
+        <div class="info"><h3>Expand the same element</h3><p>The card opens in place rather than swapping to a new view, so nothing else on the page jumps.</p><span class="ds-meta">click · base 240ms · grid rows 0fr→1fr</span></div>
+      </article>
+      <article class="demo" data-id="reveal">
+        <div class="stage pad"><div class="pic ds-reveal" id="reveal"><div></div></div><button class="ds-btn ds-btn--quiet" data-ds="replay" data-target="#reveal" type="button" data-demo style="position:absolute;right:10px;bottom:10px">Replay</button></div>
+        <div class="info"><h3>Reveal with masks</h3><p>The image arrives behind a rising mask while it settles from 108% to 100%. Use for media that loads in.</p><span class="ds-meta">in view · slow 400ms · clip-path</span></div>
+      </article>
+      <article class="demo" data-id="stage">
+        <div class="stage"><div class="ds-stage stagegrid"><button type="button" aria-pressed="false">Inbox</button><button type="button" aria-pressed="false">Drafts</button><button type="button" aria-pressed="false">Sent</button><button type="button" aria-pressed="false">Files</button><button type="button" aria-pressed="false">Team</button><button type="button" aria-pressed="false">Archive</button></div></div>
+        <div class="info"><h3>Stage the focus</h3><p>Pick one tile and the rest dim and soften. Use for selection, onboarding steps and previews. Escape clears it.</p><span class="ds-meta">click · base 240ms · :has()</span></div>
+      </article>
+      <article class="demo" data-id="wipe">
+        <div class="stage"><div class="ds-wipe wipebox" data-theme="light"><div class="ds-wipe-content" style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><b>Same page,<br>new mood.</b><button class="ds-btn" data-ds="wipe" type="button">Toggle theme</button></div><span class="ds-meta">Theme grows from the button</span></div></div></div>
+        <div class="info"><h3>Dark mode wipe</h3><p>The new theme grows as a circle from the toggle. For a whole page, call DS.wipePage(event), which uses the View Transitions API.</p><span class="ds-meta">click · 600ms · ease-in-out</span></div>
+      </article>
+      <article class="demo" data-id="carousel">
+        <div class="stage" style="padding-inline:0"><div class="ds-carousel" tabindex="0" aria-label="Carousel, use arrow keys" style="width:100%">
+          <div style="background:linear-gradient(160deg,color-mix(in srgb,var(--ds-accent) 60%,#fff),var(--ds-accent))">Dusk</div>
+          <div style="background:linear-gradient(160deg,color-mix(in srgb,var(--ds-warn) 70%,#fff),var(--ds-warn))">Halo</div>
+          <div style="background:linear-gradient(160deg,color-mix(in srgb,var(--ds-ok) 60%,#fff),var(--ds-ok))">Tide</div>
+          <div style="background:linear-gradient(160deg,color-mix(in srgb,var(--ds-bad) 55%,#fff),var(--ds-bad))">Ember</div>
+          <div style="background:linear-gradient(160deg,color-mix(in srgb,var(--ds-ink-2) 60%,#fff),var(--ds-ink-2))">Slate</div>
+        </div></div>
+        <div class="info"><h3>Carousel depth</h3><p>The centred card is closest; neighbours tilt back and fade. Scroll, swipe or use arrow keys.</p><span class="ds-meta">scroll · per frame · perspective 800px</span></div>
+      </article>
+      <article class="demo" data-id="delete">
+        <div class="stage pad"><div style="width:100%;max-width:280px" id="dellist">
+          <div class="ds-collapse"><div><div class="tile"><span>Cover photo</span><button class="ds-btn ds-btn--quiet" data-ds="delete" type="button">Delete</button></div></div></div>
+          <div class="ds-collapse"><div><div class="tile"><span>Old draft, copy</span><button class="ds-btn ds-btn--quiet" data-ds="delete" type="button">Delete</button></div></div></div>
+          <div class="ds-collapse"><div><div class="tile"><span>Final version</span><button class="ds-btn ds-btn--quiet" data-ds="delete" type="button">Delete</button></div></div></div>
+        </div><button class="ds-btn ds-btn--quiet" id="resetdel" type="button" data-demo style="position:absolute;right:10px;bottom:10px">Reset</button></div>
+        <div class="info"><h3>Delete collapse</h3><p>The row fades and slides first, then the gap closes, so the eye can follow what disappeared.</p><span class="ds-meta">click · fast 160ms, then base 240ms</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- DIRECT MANIPULATION -->
+  <style>
+    .band-win { width: 100%; max-width: 300px; overflow: hidden; border-radius: var(--ds-radius-md); }
+    .band-win > div { display: flex; gap: 8px; width: max-content; }
+    .chip { padding: 10px 14px; border-radius: var(--ds-radius-full); background: var(--ds-surface); border: 1px solid var(--ds-line); font-size: var(--ds-text-sm); white-space: nowrap; }
+    .ds-sortable { width: 100%; max-width: 280px; }
+    .ds-sortable .tile { display: flex; gap: 10px; align-items: center; font-size: var(--ds-text-sm); }
+    .ds-sortable .tile::before { content: "⋮⋮"; color: var(--ds-ink-3); letter-spacing: -2px; }
+    .ds-avatars > *:nth-child(1) { background: color-mix(in srgb, var(--ds-accent) 90%, #000); --i: 0; }
+    .ds-avatars > *:nth-child(2) { background: color-mix(in srgb, var(--ds-accent) 70%, var(--ds-ink)); --i: 1; }
+    .ds-avatars > *:nth-child(3) { background: color-mix(in srgb, var(--ds-accent) 50%, var(--ds-ink)); --i: 2; }
+    .ds-avatars > *:nth-child(4) { background: color-mix(in srgb, var(--ds-accent) 30%, var(--ds-ink)); --i: 3; }
+    .ds-avatars > *:nth-child(5) { background: var(--ds-ink-2); --i: 4; }
+  </style>
+  <section id="manipulation">
+    <div class="sec-head">
+      <span class="ds-meta">Direct manipulation</span>
+      <h2>Things you touch should feel physical.</h2>
+      <p>Weight, resistance and a bit of spring tell people what can move and where it will land. Every one of these also works from the keyboard.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="band">
+        <div class="stage"><div class="band-win" data-ds-band tabindex="0" aria-label="Filter chips, drag or use arrow keys"><div class="ds-band"><span class="chip">All</span><span class="chip">Design</span><span class="chip">Engineering</span><span class="chip">Marketing</span><span class="chip">Sales</span><span class="chip">Ops</span></div></div></div>
+        <div class="info"><h3>Rubber band past the edge</h3><p>Drag the chips past either end: they resist, then spring back. It tells people they've hit the limit without an error.</p><span class="ds-meta">drag · spring 400ms · resistance 0.55</span></div>
+      </article>
+      <article class="demo" data-id="drag">
+        <div class="stage"><div class="ds-sortable" aria-label="Reorder tasks. Space to pick up, arrows to move.">
+          <div class="tile" tabindex="0" data-label="Write the script">Write the script</div>
+          <div class="tile" tabindex="0" data-label="Record the voice">Record the voice</div>
+          <div class="tile" tabindex="0" data-label="Pick the thumbnail">Pick the thumbnail</div>
+          <div class="tile" tabindex="0" data-label="Send for review">Send for review</div>
+        </div></div>
+        <div class="info"><h3>Drag lift</h3><p>The picked-up item scales up, tilts and casts a deeper shadow while the others make room. Space and the arrow keys do the same.</p><span class="ds-meta">drag · fast 160ms lift · base 240ms shift</span></div>
+      </article>
+      <article class="demo" data-id="swipe">
+        <div class="stage"><div class="ds-swipe" style="width:100%;max-width:280px">
+          <div class="ds-swipe-actions"><button class="a1" type="button">Archive</button><button class="a2" type="button">Delete</button></div>
+          <div class="ds-swipe-row tile" style="display:flex;justify-content:space-between;align-items:center"><span><b style="font-size:var(--ds-text-sm)">Invoice ready</b><br><span class="ds-meta">Swipe left</span></span><button class="ds-btn ds-btn--quiet" data-ds="swipe-toggle" type="button" aria-label="Show actions">⋯</button></div>
+        </div></div>
+        <div class="info"><h3>Swipe actions</h3><p>Drag the row left to show its actions; past halfway it snaps open. The ⋯ button does the same for mouse and keyboard users.</p><span class="ds-meta">drag · base 240ms · snap at 50%</span></div>
+      </article>
+      <article class="demo" data-id="avatars">
+        <div class="stage"><ul class="ds-avatars" aria-label="5 people on this project"><li tabindex="0" title="Asha">AS</li><li tabindex="0" title="Ben">BN</li><li tabindex="0" title="Chen">CH</li><li tabindex="0" title="Dina">DI</li><li tabindex="0" title="Eli">EL</li></ul></div>
+        <div class="info"><h3>Avatar fan-out</h3><p>A tight stack saves space; hover or focus spreads it with a 25ms stagger so each face can be read.</p><span class="ds-meta">hover · spring 240ms · stagger 25ms</span></div>
+      </article>
+      <article class="demo" data-id="lift">
+        <div class="stage"><div class="ds-card ds-lift" style="max-width:260px"><span class="ds-pill ds-pill--accent">Guide</span><h3 style="margin:10px 0 6px">Choosing type</h3><p style="font-size:var(--ds-text-sm)">Two families, one scale, no more.</p></div></div>
+        <div class="info"><h3>Hover lift</h3><p>Cards that open something rise 3px and pick up the accent border. Cards that don't open anything stay still.</p><span class="ds-meta">hover · fast 160ms · translateY(-3px)</span></div>
+      </article>
+      <article class="demo" data-id="nudge">
+        <div class="stage"><div style="width:100%;max-width:280px;display:grid;gap:4px">
+          <a class="ds-nudge" href="#manipulation" style="display:block;padding:10px 12px;color:var(--ds-ink);text-decoration:none">Account settings →</a>
+          <a class="ds-nudge" href="#manipulation" style="display:block;padding:10px 12px;color:var(--ds-ink);text-decoration:none">Billing →</a>
+          <a class="ds-nudge" href="#manipulation" style="display:block;padding:10px 12px;color:var(--ds-ink);text-decoration:none">Team members →</a>
+        </div></div>
+        <div class="info"><h3>Row nudge</h3><p>List rows lean 6px toward the pointer and take a soft accent tint. A quiet way to say "this goes somewhere".</p><span class="ds-meta">hover · fast 160ms · translateX(6px)</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <style>
+    .numbox { font: 700 clamp(2.4rem, 1.6rem + 3vw, 3.4rem)/1 var(--ds-font-display); letter-spacing: -0.03em; }
+    .flowsvg { width: 100%; max-width: 300px; height: 120px; }
+    .ticker { width: 100%; }
+    .ticker span { white-space: nowrap; font-size: var(--ds-text-sm); color: var(--ds-ink-2); }
+    .ticker b { color: var(--ds-ink); }
+  </style>
+  <section id="data">
+    <div class="sec-head">
+      <span class="ds-meta">Data and numbers</span>
+      <h2>Let numbers arrive, not appear.</h2>
+      <p>A number that rolls or counts up draws the eye to the one figure that matters. Use one per view; a page of moving numbers is noise.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="odometer">
+        <div class="stage pad"><div class="numbox"><span class="ds-odo" id="odo" data-locale="en-US" data-value="3905"></span></div><button class="ds-btn ds-btn--quiet" data-ds="odometer" data-target="#odo" type="button" data-demo style="position:absolute;right:10px;bottom:10px">New value</button></div>
+        <div class="info"><h3>Number odometer</h3><p>Each digit rolls to its new value. Use for live totals that change while someone is watching.</p><span class="ds-meta">update · story 900ms · tabular numbers</span></div>
+      </article>
+      <article class="demo" data-id="decode">
+        <div class="stage pad"><div class="ds-decode" id="dec" style="font-size:var(--ds-text-lg);font-weight:500;text-align:center">Motion makes it feel real</div><button class="ds-btn ds-btn--quiet" data-ds="decode" data-target="#dec" data-text="Motion makes it feel real" type="button" data-demo style="position:absolute;right:10px;bottom:10px">Decode</button></div>
+        <div class="info"><h3>Text decode</h3><p>Characters scramble, then settle left to right. Good for short status lines and reveals; never for body copy.</p><span class="ds-meta">event · 900ms · mono only</span></div>
+      </article>
+      <article class="demo" data-id="bars">
+        <div class="stage"><div style="width:100%;max-width:280px;display:grid;gap:14px">
+          <div style="display:grid;gap:6px"><div class="row" style="justify-content:space-between;font-size:var(--ds-text-sm)"><span>Storage</span><span class="ds-mono">72%</span></div><span class="ds-bar" style="--v:72%"><i></i></span></div>
+          <div style="display:grid;gap:6px"><div class="row" style="justify-content:space-between;font-size:var(--ds-text-sm)"><span>Seats used</span><span class="ds-mono">40%</span></div><span class="ds-bar" style="--v:40%"><i></i></span></div>
+        </div></div>
+        <div class="info"><h3>Bar fill</h3><p>Bars grow to their value once they scroll into view, so the comparison happens in front of the reader.</p><span class="ds-meta">in view · story 900ms · ease-out</span></div>
+      </article>
+      <article class="demo" data-id="count">
+        <div class="stage"><div style="text-align:center"><div class="numbox ds-count" data-to="12480">0</div><p style="font-size:var(--ds-text-sm);margin-top:6px">weekly readers</p></div></div>
+        <div class="info"><h3>Count-up</h3><p>The headline number climbs on an ease-out curve when it enters view. One per page, for the proof that matters most.</p><span class="ds-meta">in view · 1200ms · cubic ease-out</span></div>
+      </article>
+      <article class="demo" data-id="flow">
+        <div class="stage"><svg class="flowsvg" viewBox="0 0 300 120" aria-hidden="true">
+          <path class="ds-flow-track" d="M40 60 C110 60 110 25 180 25"/><path class="ds-flow" d="M40 60 C110 60 110 25 180 25"/>
+          <path class="ds-flow-track" d="M40 60 C110 60 110 95 180 95"/><path class="ds-flow" d="M40 60 C110 60 110 95 180 95" style="animation-delay:-.7s"/>
+          <path class="ds-flow-track" d="M180 25 L260 25"/><path class="ds-flow" d="M180 25 L260 25"/>
+          <circle cx="40" cy="60" r="10" fill="var(--ds-accent)"/><circle cx="180" cy="25" r="7" fill="var(--ds-surface)" stroke="var(--ds-line)" stroke-width="2"/><circle cx="180" cy="95" r="7" fill="var(--ds-surface)" stroke="var(--ds-line)" stroke-width="2"/><circle cx="260" cy="25" r="7" fill="var(--ds-surface)" stroke="var(--ds-line)" stroke-width="2"/>
+        </svg></div>
+        <div class="info"><h3>Flow lines</h3><p>Dashes travel along the path to show which way data moves. Use on architecture and pipeline diagrams.</p><span class="ds-meta">ambient · 1.4s loop · stroke-dashoffset</span></div>
+      </article>
+      <article class="demo" data-id="marquee">
+        <div class="stage" style="padding-inline:0"><div class="ds-marquee ticker" tabindex="0" aria-label="Activity ticker, hover to pause"><div>
+          <span><b>Orders</b> · 1,284 today</span><span><b>Sign-ups</b> · 312 this week</span><span><b>Uptime</b> · 99.98%</span><span><b>Tickets</b> · 18 open</span>
+          <span aria-hidden="true"><b>Orders</b> · 1,284 today</span><span aria-hidden="true"><b>Sign-ups</b> · 312 this week</span><span aria-hidden="true"><b>Uptime</b> · 99.98%</span><span aria-hidden="true"><b>Tickets</b> · 18 open</span>
+        </div></div></div>
+        <div class="info"><h3>Marquee</h3><p>A ticker that fades at the edges and stops while you read it. Duplicate the items once so the loop is seamless.</p><span class="ds-meta">ambient · 24s loop · pauses on hover</span></div>
+      </article>
+    </div>
+    <p class="ds-meta" style="margin-top:12px">Numbers in these demos are sample data.</p>
+  </section>
+
+  <!-- NAVIGATION -->
+  <style>
+    .ds-tabs { width: 100%; max-width: 320px; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); overflow: hidden; }
+    .acc { width: 100%; max-width: 300px; }
+    .acc .ds-accordion > div { padding-bottom: 12px; font-size: var(--ds-text-sm); color: var(--ds-ink-2); }
+  </style>
+  <section id="navigation">
+    <div class="sec-head">
+      <span class="ds-meta">Navigation and disclosure</span>
+      <h2>Show less, reveal on intent.</h2>
+      <p>Menus, tabs and accordions are where most interfaces feel cheap. Small, consistent motion here does more than any hero animation.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="dropdown">
+        <div class="stage" style="align-items:start;min-height:250px"><div class="ds-menu"><button class="ds-btn" type="button" aria-haspopup="true">Products ▾</button><div class="ds-menu-panel"><a href="#navigation">Analytics</a><a href="#navigation">Automation</a><a href="#navigation">Integrations</a></div></div></div>
+        <div class="info"><h3>Dropdown reveal</h3><p>The menu drops 6px into place and fades in. It opens on hover and on keyboard focus, and its items get a soft accent pill on hover.</p><span class="ds-meta">hover or focus · fast 160ms</span></div>
+      </article>
+      <article class="demo" data-id="omenu">
+        <div class="stage" style="align-items:start;min-height:250px"><div class="tile" style="width:100%;max-width:260px;display:flex;justify-content:space-between;align-items:center"><span><b style="font-size:var(--ds-text-sm)">Q4 report</b><br><span class="ds-meta">Edited 2h ago</span></span>
+          <div class="ds-omenu"><button class="ds-btn ds-btn--quiet" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" type="button">⋯</button><div class="ds-omenu-panel" role="menu"><button role="menuitem" type="button">Rename</button><button role="menuitem" type="button">Duplicate</button><button role="menuitem" type="button">Share link</button><button role="menuitem" type="button">Move to…</button><button role="menuitem" class="is-danger" type="button">Delete</button></div></div></div></div>
+        <div class="info"><h3>Origin-aware menu</h3><p>The menu grows out of the corner of the button that opened it and opens toward the free side of the screen. Arrow keys move, Escape closes.</p><span class="ds-meta">click · fast 160ms · scale 0.85 → 1</span></div>
+      </article>
+      <article class="demo" data-id="accordion">
+        <div class="stage"><div class="acc">
+          <details class="ds-accordion" open><summary>How long does setup take?</summary><div>About ten minutes.</div></details>
+          <details class="ds-accordion"><summary>Can I cancel any time?</summary><div>Yes, from the billing page.</div></details>
+        </div></div>
+        <div class="info"><h3>Accordion</h3><p>The plus turns into a cross and the answer opens smoothly where the browser supports animating to auto height. It still works everywhere else.</p><span class="ds-meta">click · base 240ms · native details</span></div>
+      </article>
+      <article class="demo" data-id="tabs">
+        <div class="stage"><div class="ds-tabs">
+          <div class="ds-tablist" role="tablist" aria-label="Workflow stages">
+            <button role="tab" id="t1" aria-controls="p1" aria-selected="true" data-accent="var(--ds-accent)" type="button">Write</button>
+            <button role="tab" id="t2" aria-controls="p2" aria-selected="false" data-accent="var(--ds-warn)" type="button">Review</button>
+            <button role="tab" id="t3" aria-controls="p3" aria-selected="false" data-accent="var(--ds-ok)" type="button">Publish</button>
+            <span class="ds-tab-indicator" aria-hidden="true"></span>
+          </div>
+          <div class="ds-tabpanel" role="tabpanel" id="p1" aria-labelledby="t1"><b>Draft in one place.</b><p style="font-size:var(--ds-text-sm)">Notes, outline and copy together.</p></div>
+          <div class="ds-tabpanel" role="tabpanel" id="p2" aria-labelledby="t2" hidden><b>Comments in context.</b><p style="font-size:var(--ds-text-sm)">Feedback sits next to the line it's about.</p></div>
+          <div class="ds-tabpanel" role="tabpanel" id="p3" aria-labelledby="t3" hidden><b>Ship when it's ready.</b><p style="font-size:var(--ds-text-sm)">Schedule it or send it now.</p></div>
+        </div></div>
+        <div class="info"><h3>Accent tabs</h3><p>The indicator slides to the active tab and the panel takes a tint of that tab's colour. Arrow keys move between tabs.</p><span class="ds-meta">click · base 240ms · --accent per tab</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- UX LAWS -->
+  <style>
+    .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 320px; }
+    .ba > div { position: relative; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); padding: 12px; min-height: 130px; display: grid; align-content: space-between; gap: 8px; font-size: var(--ds-text-sm); }
+    .ba .tiny { justify-self: end; font-size: 11px; color: var(--ds-accent); text-decoration: underline; }
+    .ds-more-list a { display: block; padding: 8px 10px; border-radius: var(--ds-radius-sm); color: var(--ds-ink); text-decoration: none; font-size: var(--ds-text-sm); }
+    .ds-more-list a:hover { background: var(--ds-surface-2); }
+  </style>
+  <section id="laws">
+    <div class="sec-head">
+      <span class="ds-meta">UX laws</span>
+      <h2>Three laws worth designing to.</h2>
+      <p>These come up in every interface. Each one turns into a rule you can check before shipping.</p>
+    </div>
+    <div class="grid">
+      <article class="demo" data-id="fitts">
+        <div class="stage"><div class="ba"><div><span class="ds-meta">Before</span><b>Welcome back</b><a class="tiny" href="#laws">Got it</a></div><div><span class="ds-meta">After</span><b>Welcome back</b><button class="ds-btn ds-btn--primary ds-btn--block" type="button">Got it</button></div></div></div>
+        <div class="info"><h3>Fitts's law</h3><p>Big, close targets are faster to hit. Make the main action at least 44px tall and put it where the hand already is. <code>.ds-hit</code> grows a small icon's hit area without growing the icon.</p><span class="ds-meta">rule · min 44 × 44px</span></div>
+      </article>
+      <article class="demo" data-id="hick">
+        <div class="stage" style="align-items:start"><div class="tile" style="width:100%;max-width:240px"><div class="ds-more-list" id="more"><a href="#laws">Edit</a><a href="#laws">Duplicate</a><a href="#laws">Share</a><a href="#laws" data-extra>Move to folder</a><a href="#laws" data-extra>Rename</a><a href="#laws" data-extra>Export as PDF</a><a href="#laws" data-extra>Version history</a><a href="#laws" data-extra>Delete</a></div><button class="ds-btn ds-btn--quiet ds-btn--block" data-ds="more" data-target="#more" aria-expanded="false" type="button">More options</button></div></div>
+        <div class="info"><h3>Hick's law</h3><p>Every extra choice slows the decision. Show the three actions people use most and tuck the rest behind "More".</p><span class="ds-meta">rule · 3 to 5 visible choices</span></div>
+      </article>
+      <article class="demo" data-id="doherty">
+        <div class="stage"><div style="display:grid;gap:10px;justify-items:center;text-align:center"><span class="numbox" style="font-size:2.6rem">&lt; 400ms</span><p style="font-size:var(--ds-text-sm)">See the optimistic like and the skeleton in Feedback.</p></div></div>
+        <div class="info"><h3>Doherty threshold</h3><p>People stay engaged when the interface answers within 400ms. Show the result optimistically, or show progress, but never show nothing.</p><span class="ds-meta">rule · respond &lt; 100ms, finish &lt; 400ms</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- USE IT -->
+  <nav id="next-bar" data-note="Nothing added yet"></nav>
+</main>
+
+<footer class="site-foot"><div class="wrap">When to use each interaction, and when not to: <a data-guide="08-interactions.md" href="guide/08-interactions.md">read the guide chapter</a>.</div></footer>
+
+<script src="js/interactions.js"></script>
+<script src="js/site.js"></script>
+<script>
+{
+  /* Picking: "＋ Add" on every card, saved in this browser */
+  const STARTER = ["pulse", "toast", "handoff", "progress", "toggle", "omenu", "delete", "accordion"];
+  let picks = DSSite.store.get("dys-picks", []);
+  const cards = [...document.querySelectorAll(".demo[data-id]")];
+  cards.forEach((card) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pick"; b.dataset.pick = card.dataset.id;
+    b.setAttribute("aria-label", "Add " + card.querySelector("h3").textContent + " to my stylesheet");
+    card.querySelector(".info").append(b);
+  });
+  function paint() {
+    DSSite.store.set("dys-picks", picks);
+    cards.forEach((card) => {
+      const on = picks.includes(card.dataset.id), b = card.querySelector(".pick");
+      card.classList.toggle("is-picked", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? "✓ Added" : "＋ Add to my stylesheet";
+    });
+    DSSite.setNote(picks.length ? `<b>${picks.length} added</b> · <button class="clear" type="button" id="clearPicks">Clear</button>` : "Nothing added yet");
+    const go = document.getElementById("next-go");
+    if (go) go.innerHTML = picks.length ? `Next<span class="nb-long">: Get your stylesheet</span> (${picks.length}) →` : `Skip<span class="nb-long">: get tokens only</span> →`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]");
+    if (b) { const id = b.dataset.pick; picks = picks.includes(id) ? picks.filter((p) => p !== id) : [...picks, id]; paint(); }
+    if (e.target.closest("#clearPicks")) { picks = []; paint(); }
+  });
+  document.getElementById("starter").addEventListener("click", (e) => {
+    picks = [...new Set([...picks, ...STARTER])]; paint(); DS.pulse(e.currentTarget);
+  });
+  paint();
+
+  DS.init();
+  document.getElementById("resetdel").addEventListener("click", () => {
+    const list = document.getElementById("dellist");
+    list.innerHTML = ["Cover photo", "Old draft, copy", "Final version"].map(t => `<div class="ds-collapse"><div><div class="tile"><span>${t}</span><button class="ds-btn ds-btn--quiet" data-ds="delete" type="button">Delete</button></div></div></div>`).join("");
+  });
+  document.querySelectorAll(".ds-swipe-actions button").forEach(b => b.addEventListener("click", () => {
+    const box = b.closest(".ds-swipe");
+    box.style.transition = "opacity 240ms";
+    box.style.opacity = "0.4";
+    setTimeout(() => { box.style.opacity = ""; box.querySelector(".ds-swipe-row").style.transform = ""; box.dataset.open = "false"; }, 700);
+  }));
+}
+</script>
+</body>
+</html>

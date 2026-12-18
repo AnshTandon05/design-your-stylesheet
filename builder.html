@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 2 · Build your tokens · Design your own stylesheet</title>
+<meta name="claude:search" content="An interactive stylesheet builder: pick a brand colour, neutrals, a font pairing, type scale, corner radius, density and motion speed, and it generates a full set of CSS design tokens with light and dark themes, checks every text colour for WCAG contrast and fixes failures, previews real components, and exports tokens.css or design tokens JSON. Like a design token generator or theme builder.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/interactions.css">
+<link rel="stylesheet" href="css/site.css">
+<style>.wrap { max-width: 1320px; }</style>
+</head>
+<body data-step="build">
+<header id="site-head"></header>
+
+<style>
+  .tool { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--ds-space-5); align-items: start; padding-bottom: var(--ds-space-8); }
+  .controls { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; display: grid; gap: var(--ds-space-4); padding: var(--ds-space-5); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); }
+  .ctl { display: grid; gap: 8px; }
+  .ctl > b { font: 650 var(--ds-text-sm) var(--ds-font-body); }
+  .ctl > small { color: var(--ds-ink-3); font-size: var(--ds-text-xs); line-height: 1.5; }
+  .ctl .ds-segment { display: flex; }
+  .ctl .ds-segment button { flex: 1; padding: 0 8px; }
+  .color-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; }
+  .color-row input[type=color] { width: 48px; height: 44px; padding: 3px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); cursor: pointer; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .presets button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ds-surface); box-shadow: 0 0 0 1px var(--ds-line); cursor: pointer; }
+  .fonts { display: grid; gap: 6px; }
+  .fonts label { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 10px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); cursor: pointer; }
+  .fonts label:has(input:checked) { border-color: var(--ds-accent); background: var(--ds-accent-soft); }
+  .fonts input { margin-top: 4px; accent-color: var(--ds-accent); }
+  .fonts span b { display: block; font-size: 1.05rem; font-weight: 600; }
+  .fonts span small { color: var(--ds-ink-3); font-size: var(--ds-text-xs); }
+  .notes { display: grid; gap: 8px; }
+  .notes p { margin: 0; padding: 10px 12px; border-radius: var(--ds-radius-md); background: var(--ds-warn-soft); color: var(--ds-ink); font-size: var(--ds-text-xs); }
+  @media (max-width: 900px) { .tool { grid-template-columns: minmax(0, 1fr); } .controls { position: static; max-height: none; } }
+</style>
+<main class="wrap">
+  <div class="page-intro">
+    <span class="kicker"><span class="ds-pill ds-pill--accent">Step 2 of 4</span>About 5 minutes</span>
+    <h1>Build your tokens: eight quick choices.</h1>
+    <p>One question at a time. The preview updates as you choose, and every colour is checked so text stays readable. Not sure? The defaults are good: just press Next.</p>
+  </div>
+
+  <div class="tool">
+    <style>
+      .wiz { display: grid; gap: 10px; }
+      .wiz-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .wiz-top b { font: 650 var(--ds-text-sm) var(--ds-font-body); }
+      .wiz-top button { border: 0; background: none; color: var(--ds-accent); font: 500 var(--ds-text-xs) var(--ds-font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+      .wiz-nav { display: flex; gap: 8px; }
+      .wiz-nav .ds-btn--primary { flex: 1; }
+      .wiz-nav [hidden] { display: none; }
+      .controls.is-wizard .ctl:not(.is-current), .controls.is-wizard .review:not(.is-current) { display: none; }
+      .controls:not(.is-wizard) .review, .controls:not(.is-wizard) .wiz-nav { display: none; }
+      .controls .ctl > b { font: 650 var(--ds-text-lg) var(--ds-font-display); }
+      .controls .ctl > small { font-size: var(--ds-text-sm); color: var(--ds-ink-2); }
+      .review { display: grid; gap: 12px; }
+      .review ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+      .review li button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-ink); font: 500 var(--ds-text-sm) var(--ds-font-body); cursor: pointer; text-align: left; }
+      .review li span { color: var(--ds-ink-3); }
+    </style>
+    <form class="controls is-wizard" id="controls" aria-label="Your decisions" onsubmit="return false">
+      <div class="wiz">
+        <div class="wiz-top"><b id="wizCount">Choice 1 of 8</b><button type="button" id="showAll">Show all at once</button></div>
+        <span class="ds-bar is-in" id="wizBar" style="--v:12.5%"><i></i></span>
+      </div>
+      <div class="ctl">
+        <b>Brand colour</b>
+        <div class="color-row"><input type="color" id="accentPick" value="#5b3df5" aria-label="Pick brand colour"><input class="ds-input" id="accentHex" value="#5B3DF5" aria-label="Brand colour hex" spellcheck="false" autocomplete="off"></div>
+        <div class="presets" id="presets"></div>
+        <small>Your one accent. It marks what to press and where to look. Everything else stays neutral, so the accent means something.</small>
+        <div class="notes" id="notes" aria-live="polite"></div>
+      </div>
+      <div class="ctl">
+        <b>Neutrals</b>
+        <div class="ds-segment" role="radiogroup" aria-label="Neutral temperature" data-key="neutral"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" data-value="cool" aria-checked="true" type="button">Cool</button><button role="radio" data-value="neutral" aria-checked="false" type="button">Pure</button><button role="radio" data-value="warm" aria-checked="false" type="button">Warm</button><button role="radio" data-value="brand" aria-checked="false" type="button">Brand</button></div>
+        <small>Most of the screen is grey. A hint of blue reads technical, warm reads human, and brand-tinted greys make the palette feel like one family.</small>
+      </div>
+      <div class="ctl">
+        <b>Type pairing</b>
+        <div class="fonts" id="fonts"></div>
+        <small>Two families at most: one for headings, one for reading. A mono is only for numbers, IDs and code.</small>
+      </div>
+      <div class="ctl">
+        <b>Body size</b>
+        <div class="ds-segment" role="radiogroup" aria-label="Body size" data-key="base"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" data-value="15" aria-checked="false" type="button">15px</button><button role="radio" data-value="16" aria-checked="true" type="button">16px</button><button role="radio" data-value="17" aria-checked="false" type="button">17px</button></div>
+        <small>16px is the floor for comfortable reading. Go to 15 only for dense tools; 17 suits long reading.</small>
+      </div>
+      <div class="ctl">
+        <b>Type scale</b>
+        <div class="ds-segment" role="radiogroup" aria-label="Type scale ratio" data-key="ratio"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" data-value="1.2" aria-checked="false" type="button">1.2</button><button role="radio" data-value="1.25" aria-checked="true" type="button">1.25</button><button role="radio" data-value="1.333" aria-checked="false" type="button">1.333</button></div>
+        <small>How much each heading level grows. A small ratio suits dense apps; a large one suits marketing pages with big headlines.</small>
+      </div>
+      <div class="ctl">
+        <b>Corners</b>
+        <div class="ds-segment" role="radiogroup" aria-label="Corner radius" data-key="radius"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" data-value="sharp" aria-checked="false" type="button">Sharp</button><button role="radio" data-value="soft" aria-checked="true" type="button">Soft</button><button role="radio" data-value="round" aria-checked="false" type="button">Round</button></div>
+        <small>Sharp reads precise and technical, round reads friendly. Pick one and use it everywhere: mixed corners look accidental.</small>
+      </div>
+      <div class="ctl">
+        <b>Density</b>
+        <div class="ds-segment" role="radiogroup" aria-label="Density" data-key="density"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" data-value="compact" aria-checked="false" type="button">Compact</button><button role="radio" data-value="regular" aria-checked="true" type="button">Regular</button><button role="radio" data-value="airy" aria-checked="false" type="button">Airy</button></div>
+        <small>Scales the whole spacing system. Compact for data-heavy tools, airy for pages people read and scroll.</small>
+      </div>
+      <div class="ctl">
+        <b>Motion</b>
+        <div class="ds-segment" role="radiogroup" aria-label="Motion speed" data-key="motion"><span class="ds-segment-pill" aria-hidden="true"></span><button role="radio" data-value="calm" aria-checked="false" type="button">Calm</button><button role="radio" data-value="standard" aria-checked="true" type="button">Standard</button><button role="radio" data-value="snappy" aria-checked="false" type="button">Snappy</button></div>
+        <small>Scales every duration. Snappy suits tools people use all day; calm suits brand and onboarding moments.</small>
+      </div>
+      <div class="review" id="review">
+        <b style="font:650 var(--ds-text-lg) var(--ds-font-display)">Your tokens are ready</b>
+        <p class="hint" id="reviewPass"></p>
+        <small style="color:var(--ds-ink-2)">Want to change something? Tap it.</small>
+        <ul id="reviewList"></ul>
+        <p class="hint" style="background:var(--ds-surface-2)"><b>→</b> Happy with it? Press <b>Next</b> at the bottom of the screen.</p>
+        <button class="ds-btn ds-btn--quiet" type="button" id="reset">Start over with the defaults</button>
+      </div>
+      <div class="wiz-nav"><button class="ds-btn" type="button" id="wizBack">← Back</button><button class="ds-btn ds-btn--primary" type="button" id="wizNext">Next →</button></div>
+    </form>
+
+    <div class="out" id="out">
+      <style>
+        .out { display: grid; gap: var(--ds-space-5); }
+        .block { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5); display: grid; gap: var(--ds-space-4); }
+        .block > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+        .block > header h2 { font-size: var(--ds-text-lg); }
+        .previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-3); }
+        .pv { background: var(--ds-bg); color: var(--ds-ink); font-family: var(--ds-font-body); font-size: var(--ds-text-md); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5); display: grid; gap: var(--ds-space-4); align-content: start; }
+        .pv .lbl { font: 500 var(--ds-text-xs) var(--ds-font-mono); color: var(--ds-ink-3); }
+        .pv h3 { font-family: var(--ds-font-display); font-size: var(--ds-text-xl); color: var(--ds-ink); }
+        .pv p { color: var(--ds-ink-2); font-size: var(--ds-text-sm); margin-top: 6px; }
+        .pv .metric { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); padding: var(--ds-space-4); display: grid; gap: var(--ds-space-2); }
+        .pv .metric b { font: 650 var(--ds-text-2xl)/1 var(--ds-font-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+        .pv .row { display: flex; gap: var(--ds-space-2); align-items: center; flex-wrap: wrap; }
+        .pv .list { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); }
+        .pv .list div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: var(--ds-space-3) var(--ds-space-4); border-top: 1px solid var(--ds-line); font-size: var(--ds-text-sm); }
+        .pv .list div:first-child { border-top: 0; }
+        .pv a { color: var(--ds-accent); font-size: var(--ds-text-sm); }
+        @media (max-width: 1100px) { .previews { grid-template-columns: minmax(0, 1fr); } }
+      </style>
+      <section class="block" aria-labelledby="pv-h">
+        <header><h2 id="pv-h">Your stylesheet, on real components</h2><span class="ds-meta">Same components, two themes, one set of tokens</span></header>
+        <div class="previews">
+          <div class="pv" id="pvLight" data-theme="light"></div>
+          <div class="pv" id="pvDark" data-theme="dark"></div>
+        </div>
+      </section>
+
+      <style>
+        .ramp { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+        .ramp div { aspect-ratio: 1 / 1.15; border-radius: var(--ds-radius-sm); display: grid; align-content: end; padding: 5px; font: 500 10px/1.3 var(--ds-font-mono); }
+        .rampname { font: 600 var(--ds-text-sm) var(--ds-font-body); margin-bottom: 6px; }
+        .roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 8px; }
+        .roles div { border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); overflow: hidden; }
+        .roles i { display: block; height: 40px; }
+        .roles span { display: block; padding: 6px 8px; font: 500 11px/1.4 var(--ds-font-mono); color: var(--ds-ink-2); }
+        @media (max-width: 600px) { .ramp div { font-size: 0; } }
+      </style>
+      <style>
+        details.more > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 0 var(--ds-space-5); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); font: 600 var(--ds-text-md) var(--ds-font-body); }
+        details.more > summary::-webkit-details-marker { display: none; }
+        details.more > summary::after { content: "+"; color: var(--ds-accent); font-size: 1.4rem; font-weight: 400; transition: rotate var(--ds-dur-base) var(--ds-ease-out); }
+        details.more[open] > summary::after { rotate: 45deg; }
+        details.more[open] > summary { margin-bottom: var(--ds-space-4); }
+        details.more > div { display: grid; gap: var(--ds-space-5); }
+      </style>
+      <details class="more" id="details">
+        <summary>See the details: colour ramps, type scale and readability checks <span class="ds-meta" id="crMeta2"></span></summary>
+        <div>
+      <section class="block" aria-labelledby="col-h">
+        <header><h2 id="col-h">Colour: ramps, then roles</h2><span class="ds-meta">Ramps are raw material. Components only ever use roles.</span></header>
+        <div><div class="rampname">Brand ramp</div><div class="ramp" id="rampBrand"></div></div>
+        <div><div class="rampname">Neutral ramp</div><div class="ramp" id="rampGray"></div></div>
+        <div><div class="rampname">Semantic roles · light</div><div class="roles" id="rolesLight"></div></div>
+        <div><div class="rampname">Semantic roles · dark</div><div class="roles" id="rolesDark"></div></div>
+      </section>
+
+      <style>
+        .tscale { display: grid; gap: 2px; }
+        .tscale div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--ds-line); }
+        .tscale code { color: var(--ds-ink-3); font-size: var(--ds-text-xs); }
+        .tscale span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spaces { display: grid; gap: 6px; }
+        .spaces div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); white-space: nowrap; gap: 12px; align-items: center; font: 500 var(--ds-text-xs) var(--ds-font-mono); color: var(--ds-ink-3); }
+        .spaces i { display: block; height: 10px; background: var(--ds-accent); border-radius: 2px; }
+        .radii { display: flex; gap: 12px; flex-wrap: wrap; }
+        .radii div { width: 72px; height: 72px; border: 2px solid var(--ds-accent); background: var(--ds-accent-soft); display: grid; place-items: end start; padding: 6px; font: 500 11px var(--ds-font-mono); color: var(--ds-ink-2); }
+        .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-5); }
+        @media (max-width: 800px) { .two { grid-template-columns: minmax(0, 1fr); } }
+      </style>
+      <section class="block" aria-labelledby="ts-h">
+        <header><h2 id="ts-h">Type, space and shape</h2><span class="ds-meta" id="tsMeta"></span></header>
+        <div class="tscale" id="tscale"></div>
+        <div class="two">
+          <div><div class="rampname">Spacing scale</div><div class="spaces" id="spaces"></div></div>
+          <div><div class="rampname">Corner radius</div><div class="radii" id="radii"></div></div>
+        </div>
+      </section>
+
+      <style>
+        .report { width: 100%; border-collapse: collapse; font-size: var(--ds-text-sm); }
+        .report th, .report td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--ds-line); }
+        .report th { font: 600 var(--ds-text-xs) var(--ds-font-body); color: var(--ds-ink-3); }
+        .report .smp { display: inline-block; padding: 2px 10px; border-radius: var(--ds-radius-sm); font-weight: 600; }
+        .report .num { font-family: var(--ds-font-mono); font-variant-numeric: tabular-nums; }
+      </style>
+      <section class="block" aria-labelledby="cr-h">
+        <header><h2 id="cr-h">Contrast check</h2><span class="ds-meta" id="crMeta"></span></header>
+        <div style="overflow-x:auto"><table class="report" id="report"><thead><tr><th>Theme</th><th>Pairing</th><th>Sample</th><th>Ratio</th><th>AA</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+        </div>
+      </details>
+    </div>
+  </div>
+  <nav id="next-bar" data-note="Your choices are saved in this browser."></nav>
+</main>
+
+<script src="js/interactions.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/site.js"></script>
+<script>
+{
+  const B = window.DSBuilder;
+  const DEF = { accent: "#5b3df5", neutral: "cool", font: "product", base: 16, ratio: 1.25, radius: "soft", density: "regular", motion: "standard" };
+  let st = { ...DEF };
+  try { const saved = JSON.parse(localStorage.getItem("dys-builder") || "null"); if (saved) st = { ...DEF, ...saved }; } catch (e) {}
+  let tokens = null;
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const presets = ["#5b3df5", "#1f66ff", "#0f9d8a", "#e4572e", "#d6336c", "#ffb703", "#111827"];
+  $("#presets").innerHTML = presets.map((c) => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
+  $("#fonts").innerHTML = Object.entries(B.FONTS).map(([k, f]) =>
+    `<label><input type="radio" name="font" value="${k}"><span><b style="font-family:${esc(f.display)}">${esc(f.label)}</b><small>${esc(f.note)}</small></span></label>`).join("");
+
+  const previewHTML = `
+    <div class="lbl">__THEME__</div>
+    <div><div class="row" style="justify-content:space-between"><h3>Good morning, Asha</h3><span class="ds-pill ds-pill--ok"><span class="ds-live" aria-hidden="true"></span>All systems normal</span></div>
+    <p>Three things need you today. Everything else is running on its own.</p></div>
+    <div class="metric"><span class="ds-meta">Orders this week</span><b>1,284</b><span class="ds-bar is-in" style="--v:68%"><i></i></span></div>
+    <div class="row"><button class="ds-btn ds-btn--primary" type="button">Review orders</button><button class="ds-btn" type="button">Export</button><button class="ds-toggle" role="switch" aria-checked="true" aria-label="Alerts" data-ds="toggle" type="button"></button></div>
+    <input class="ds-input" placeholder="Search customers" aria-label="Search customers (preview)">
+    <div class="list"><div><span>Payment gateway</span><span class="ds-pill ds-pill--ok">Healthy</span></div><div><span>Email delivery</span><span class="ds-pill ds-pill--warn">Slow</span></div><div><span>Backup job</span><span class="ds-pill ds-pill--bad">Failed</span></div></div>
+    <a href="#pv-h">See all activity</a>`;
+  $("#pvLight").innerHTML = previewHTML.replace("__THEME__", "Light theme");
+  $("#pvDark").innerHTML = previewHTML.replace("__THEME__", "Dark theme");
+
+  const applyVars = (el, obj) => Object.entries(obj).forEach(([k, v]) => el.style.setProperty(k, v));
+  const sw = (hex, label) => { const ink = B.contrast(hex, "#ffffff") >= B.contrast(hex, "#111111") ? "#ffffff" : "#111111"; return `<div style="background:${hex};color:${ink}">${label}<br>${hex}</div>`; };
+  const roleList = (c) => [["bg", c.bg], ["surface", c.surface], ["surface-2", c.surface2], ["line", c.line], ["ink", c.ink], ["ink-2", c.ink2], ["ink-3", c.ink3], ["accent", c.accent], ["accent-ink", c.accentInk], ["ok", c.ok], ["warn", c.warn], ["bad", c.bad]]
+    .map(([n, h]) => `<div><i style="background:${h}"></i><span>${n}<br>${h}</span></div>`).join("");
+
+  function render() {
+    tokens = B.build(st);
+    const shared = B.sharedVars(tokens);
+    applyVars($("#pvLight"), { ...B.vars(tokens, "light"), ...shared });
+    applyVars($("#pvDark"), { ...B.vars(tokens, "dark"), ...shared });
+    $("#rampBrand").innerHTML = tokens.ramp.map((r) => sw(r.hex, r.step)).join("");
+    $("#rampGray").innerHTML = tokens.gray.map((r) => sw(r.hex, r.step)).join("");
+    $("#rolesLight").innerHTML = roleList(tokens.light);
+    $("#rolesDark").innerHTML = roleList(tokens.dark);
+    $("#notes").innerHTML = tokens.notes.map((n) => `<p>${esc(n)}</p>`).join("");
+    const f = tokens.font;
+    $("#tsMeta").textContent = `${f.label} · ${st.base}px base · ratio ${st.ratio}`;
+    const sizes = [["3xl", "Headline that sets the tone", f.display], ["2xl", "Section title", f.display], ["xl", "Card title", f.display], ["lg", "Lead paragraph", f.body], ["md", "Body text people read all day", f.body], ["sm", "Secondary text and labels", f.body], ["xs", "Metadata · 2 min ago", f.mono]];
+    $("#tscale").innerHTML = sizes.map(([k, t, fam]) => `<div><code>${k}</code><span style="font-family:${esc(fam)};font-size:${tokens.type[k]};line-height:1.2;font-weight:${fam === f.body ? 400 : 650}">${t}</span></div>`).join("");
+    const acc = tokens.light.accent;
+    $("#spaces").innerHTML = tokens.space.map((s, i) => `<div><span>space-${i + 1} · ${s}px</span><i style="width:${s * 2}px;background:${acc}"></i></div>`).join("");
+    $("#radii").innerHTML = ["sm", "md", "lg", "xl"].map((k, i) => `<div style="border-radius:${tokens.radius[i]}px;border-color:${acc};background:color-mix(in srgb, ${acc} 12%, transparent)">${k} ${tokens.radius[i]}</div>`).join("");
+    const rows = B.report(tokens);
+    $("#report tbody").innerHTML = rows.map((r) => `<tr><td>${r.theme}</td><td>${r.name}</td><td><span class="smp" style="color:${r.fg};background:${r.bg}">Aa</span></td><td class="num">${r.ratio.toFixed(2)}:1</td><td>${r.ratio >= 4.5 ? '<span class="ds-pill ds-pill--ok">Pass</span>' : '<span class="ds-pill ds-pill--bad">Fail</span>'}</td></tr>`).join("");
+    const pass = rows.filter((r) => r.ratio >= 4.5).length;
+    $("#crMeta").textContent = `${pass} of ${rows.length} pairings pass AA`;
+    $("#crMeta2").textContent = `${pass} of ${rows.length} readability checks pass`;
+    $("#reviewPass").innerHTML = pass === rows.length
+      ? `<b>✓</b> All ${rows.length} text and background pairs are easy to read, in light and dark.`
+      : `<b>!</b> ${rows.length - pass} pairs are hard to read. Try a different brand colour.`;
+    renderReview();
+    try { localStorage.setItem("dys-builder", JSON.stringify(st)); } catch (e) {}
+  }
+
+  function syncControls() {
+    $("#accentPick").value = st.accent;
+    $("#accentHex").value = st.accent.toUpperCase();
+    document.querySelectorAll("#controls .ds-segment").forEach((seg) => {
+      const val = String(st[seg.dataset.key]);
+      seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.value === val)));
+    });
+    const r = document.querySelector(`#fonts input[value="${st.font}"]`); if (r) r.checked = true;
+  }
+
+  syncControls();
+  DS.init();
+  render();
+
+  document.querySelectorAll("#controls .ds-segment").forEach((seg) => seg.addEventListener("ds:change", (e) => {
+    const k = seg.dataset.key; st[k] = (k === "base" || k === "ratio") ? parseFloat(e.detail) : e.detail; render();
+  }));
+  $("#accentPick").addEventListener("input", (e) => { st.accent = e.target.value; $("#accentHex").value = st.accent.toUpperCase(); render(); });
+  $("#accentHex").addEventListener("input", (e) => {
+    const v = e.target.value.trim().replace(/^#?/, "#");
+    if (/^#[0-9a-f]{6}$/i.test(v)) { st.accent = v.toLowerCase(); $("#accentPick").value = st.accent; render(); }
+  });
+  $("#presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.accent = b.dataset.c; syncControls(); render(); });
+  $("#fonts").addEventListener("change", (e) => { st.font = e.target.value; render(); });
+  $("#reset").addEventListener("click", () => {
+    st = { ...DEF }; syncControls(); render(); go(0);
+  });
+
+  /* Wizard: one choice per screen */
+  var form = $("#controls");
+  var qs = [...form.querySelectorAll(".ctl")];
+  var review = $("#review");
+  var names = { neutral: { cool: "Cool", neutral: "Pure", warm: "Warm", brand: "Brand" }, radius: { sharp: "Sharp", soft: "Soft", round: "Round" }, density: { compact: "Compact", regular: "Regular", airy: "Airy" }, motion: { calm: "Calm", standard: "Standard", snappy: "Snappy" } };
+  var titles = qs.map((q) => q.querySelector(":scope > b").textContent);
+  var values = () => [st.accent.toUpperCase(), names.neutral[st.neutral], B.FONTS[st.font].label, st.base + "px", String(st.ratio), names.radius[st.radius], names.density[st.density], names.motion[st.motion]];
+  let at = 0;
+  function renderReview() {
+    if (!titles || !values) return;
+    const v = values();
+    $("#reviewList").innerHTML = titles.map((t, i) => `<li><button type="button" data-q="${i}">${t}<span>${esc(v[i])}</span></button></li>`).join("");
+  }
+  function go(i) {
+    at = Math.max(0, Math.min(qs.length, i));
+    qs.forEach((q, n) => q.classList.toggle("is-current", n === at));
+    review.classList.toggle("is-current", at === qs.length);
+    $("#wizCount").textContent = at < qs.length ? `Choice ${at + 1} of ${qs.length}` : "All done";
+    $("#wizBar").style.setProperty("--v", `${Math.round(((at + (at < qs.length ? 1 : 0)) / qs.length) * 100)}%`);
+    $("#wizBack").disabled = at === 0;
+    $("#wizNext").hidden = at === qs.length;
+    $("#wizNext").textContent = at === qs.length - 1 ? "Finish →" : "Next →";
+    const seg = at < qs.length && qs[at].querySelector(".ds-segment [aria-checked='true']");
+    if (seg) seg.click();   /* re-measure the sliding pill now that it's visible */
+    try { localStorage.setItem("dys-builder-step", String(at)); } catch (e) {}
+    /* One Next on screen at a time: the page's Next appears once the choices are done */
+    document.getElementById("next-bar").hidden = form.classList.contains("is-wizard") && at < qs.length;
+  }
+  $("#wizNext").addEventListener("click", () => { go(at + 1); if (at === qs.length) DSSite.markDone("build"); });
+  $("#wizBack").addEventListener("click", () => go(at - 1));
+  $("#reviewList").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) go(+b.dataset.q); });
+  $("#showAll").addEventListener("click", (e) => {
+    const all = form.classList.toggle("is-wizard") === false;
+    e.currentTarget.textContent = all ? "One at a time" : "Show all at once";
+    if (all) form.querySelectorAll(".ds-segment [aria-checked='true']").forEach((b) => b.click()); else go(at);
+    document.getElementById("next-bar").hidden = !all && at < qs.length;
+  });
+  let start = 0;
+  try { start = +(localStorage.getItem("dys-builder-step") || 0); } catch (e) {}
+  go(start);
+}
+</script>
+</body>
+</html>

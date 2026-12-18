@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Design your own stylesheet">
+<rect width="32" height="32" rx="8" fill="#5b3df5"/>
+<g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M11.5 8.5c-1.9 0-2.8.9-2.8 2.7v2.4c0 1.4-.8 2.4-2.3 2.4 1.5 0 2.3 1 2.3 2.4v2.4c0 1.8.9 2.7 2.8 2.7"/>
+<path d="M20.5 8.5c1.9 0 2.8.9 2.8 2.7v2.4c0 1.4.8 2.4 2.3 2.4-1.5 0-2.3 1-2.3 2.4v2.4c0 1.8-.9 2.7-2.8 2.7"/>
+</g>
+<rect x="13.1" y="13.1" width="5.8" height="5.8" rx="1.5" fill="#ffffff"/>
+</svg>

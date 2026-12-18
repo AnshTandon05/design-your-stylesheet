@@ -1,0 +1,15 @@
+{
+  "name": "design-your-stylesheet",
+  "version": "1.1.0",
+  "description": "A method, a builder and 40 micro-interactions for designing your own CSS stylesheet.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "lint": "stylelint \"css/**/*.css\"",
+    "serve": "npx --yes serve .",
+    "build:library": "python3 tools/build-library.py"
+  },
+  "devDependencies": {
+    "stylelint": "^16.0.0"
+  }
+}

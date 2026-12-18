@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 1 · Check what you have · Design your own stylesheet</title>
+<meta name="claude:search" content="Step one of a guided stylesheet maker: copy a small checker script into your browser console on your own website, paste the result back, and see how many colours, font sizes and spacing values the site uses, with your brand colour picked out for the next step. Like a CSS audit or style inventory tool.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/interactions.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-step="check">
+<header id="site-head"></header>
+
+<main class="wrap">
+  <div class="page-intro">
+    <span class="kicker"><span class="ds-pill ds-pill--accent">Step 1 of 4</span>Optional · about 2 minutes</span>
+    <h1>Check what your site uses today.</h1>
+    <p>If you already have a website, this shows which colours, fonts and spacing it really uses, so you keep what works. No website yet? Skip this step.</p>
+  </div>
+
+  <style>
+    .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-3); max-width: 760px; }
+    .choice button, .choice a { display: grid; gap: 6px; text-align: left; padding: var(--ds-space-5); background: var(--ds-surface); border: 1.5px solid var(--ds-line); border-radius: var(--ds-radius-lg); color: var(--ds-ink); font: inherit; text-decoration: none; cursor: pointer; }
+    .choice b { font: 650 var(--ds-text-lg) var(--ds-font-display); }
+    .choice span { color: var(--ds-ink-2); font-size: var(--ds-text-sm); }
+    .choice [aria-pressed="true"] { border-color: var(--ds-accent); background: var(--ds-accent-soft); }
+    @media (max-width: 600px) { .choice { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <div class="choice">
+    <button type="button" id="have" aria-pressed="false" aria-controls="howto"><b>I have a website</b><span>Show me how to check it</span></button>
+    <a href="builder.html" id="fresh"><b>I'm starting fresh</b><span>Skip to step 2 →</span></a>
+  </div>
+
+  <style>
+    .howto { display: grid; gap: var(--ds-space-4); margin-top: var(--ds-space-6); }
+    .howto[hidden] { display: none; }
+    .do { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--ds-space-4); align-items: start; padding: var(--ds-space-5); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); max-width: 860px; }
+    .do > .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ds-accent); color: var(--ds-accent-ink); font: 650 var(--ds-text-md) var(--ds-font-mono); }
+    .do h3 { margin-bottom: 6px; }
+    .do p { font-size: var(--ds-text-sm); }
+    .keys { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: var(--ds-text-sm); color: var(--ds-ink-2); }
+    kbd { padding: 2px 8px; border: 1px solid var(--ds-line); border-bottom-width: 2px; border-radius: 6px; background: var(--ds-surface-2); font: 500 var(--ds-text-xs) var(--ds-font-mono); color: var(--ds-ink); }
+    textarea.ds-input { min-height: 120px; padding: 12px; font: 400 var(--ds-text-sm)/1.5 var(--ds-font-mono); resize: vertical; }
+  </style>
+  <div class="howto" id="howto" hidden>
+    <div class="do"><span class="n">1</span><div><h3>Open your website in Chrome, Edge or Firefox</h3><p>Any page works. The home page is a good start.</p></div></div>
+    <div class="do"><span class="n">2</span><div><h3>Open the console</h3><p>It's a panel for developers, and it's safe: nothing you do there changes your website.</p>
+      <div class="keys">Windows: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> &nbsp;·&nbsp; Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd></div></div></div>
+    <div class="do"><span class="n">3</span><div><h3>Copy the checker, paste it there, press Enter</h3><p>If the browser asks you to type <code>allow pasting</code> first, type it and paste again. When it finishes, it copies the result for you.</p>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="ds-btn ds-btn--primary ds-pulse" id="copyAudit" type="button"><span class="ds-swap"><span>Copy the checker</span><span>✓ Copied</span></span></button><a class="ds-btn ds-btn--quiet" href="tools/audit.js" target="_blank" rel="noopener">See what it does</a></div></div></div>
+    <div class="do"><span class="n">4</span><div><h3>Paste the result here</h3><p>Come back to this tab and paste (<kbd>Ctrl</kbd>+<kbd>V</kbd> or <kbd>Cmd</kbd>+<kbd>V</kbd>). It stays in your browser.</p>
+      <textarea class="ds-input" id="result" style="margin-top:10px" placeholder="Paste the result here" aria-label="Paste the checker result"></textarea>
+      <p class="ds-field-error" id="err" hidden>That doesn't look like the checker's result. Run step 3 again and paste what it copies.</p></div></div>
+  </div>
+
+  <style>
+    .found { display: grid; gap: var(--ds-space-4); margin-top: var(--ds-space-6); max-width: 860px; }
+    .found[hidden] { display: none; }
+    .tally { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: var(--ds-space-3); }
+    .tally div { padding: var(--ds-space-4); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); display: grid; gap: 4px; }
+    .tally b { font: 650 var(--ds-text-2xl)/1 var(--ds-font-display); font-variant-numeric: tabular-nums; }
+    .tally span { font-size: var(--ds-text-sm); color: var(--ds-ink-2); }
+    .brand { display: flex; gap: var(--ds-space-4); align-items: center; flex-wrap: wrap; padding: var(--ds-space-5); background: var(--ds-surface); border: 1.5px solid var(--ds-accent); border-radius: var(--ds-radius-lg); }
+    .brand i { width: 56px; height: 56px; border-radius: var(--ds-radius-md); flex: none; }
+    .brand div { flex: 1; min-width: 200px; }
+  </style>
+  <div class="found" id="found" hidden aria-live="polite">
+    <h2 style="font-size:var(--ds-text-xl)">Here's what your site uses</h2>
+    <div class="tally" id="tally"></div>
+    <div class="brand" id="brandBox"></div>
+    <p class="hint"><b>What this means:</b> anything marked "too many" is where your site will look more consistent after step 2. You'll pick one value for each instead of many.</p>
+  </div>
+
+  <nav id="next-bar"></nav>
+</main>
+
+<footer class="site-foot"><div class="wrap">Want the detail? <a data-guide="01-audit.md" href="guide/01-audit.md">Read the guide chapter on auditing</a>.</div></footer>
+
+<script src="js/interactions.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/site.js"></script>
+<script>
+{
+  DS.init();
+  const $ = (s) => document.querySelector(s);
+  const have = $("#have"), howto = $("#howto");
+  have.addEventListener("click", () => {
+    const on = have.getAttribute("aria-pressed") !== "true";
+    have.setAttribute("aria-pressed", String(on));
+    howto.hidden = !on;
+    if (on) howto.scrollIntoView({ behavior: DS.reduced ? "auto" : "smooth", block: "start" });
+  });
+
+  let auditSrc = null;
+  fetch("tools/audit.js").then((r) => r.ok ? r.text() : null).then((t) => { auditSrc = t; }).catch(() => {});
+  $("#copyAudit").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    if (!auditSrc) { window.open("tools/audit.js", "_blank", "noopener"); return; }
+    try { await navigator.clipboard.writeText(auditSrc); DS.pulse(btn); } catch (err) { window.open("tools/audit.js", "_blank", "noopener"); }
+  });
+
+  const labels = { textColor: "text colours", background: "background colours", fontSize: "font sizes", spacing: "spacing values", radius: "corner styles", duration: "animation speeds" };
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  $("#result").addEventListener("input", (e) => {
+    let data = null;
+    try { data = JSON.parse(e.target.value); } catch (err) {}
+    const ok = data && data.values && data.summary;
+    $("#err").hidden = ok || !e.target.value.trim();
+    $("#found").hidden = !ok;
+    if (!ok) return;
+    const auditLabel = { textColor: "Text colours", background: "Background colours", fontSize: "Font sizes", spacing: "Spacing values", radius: "Corner radii", duration: "Durations" };
+    const verdict = (k) => (data.summary.find((s) => s.what === auditLabel[k]) || {}).verdict || "";
+    $("#tally").innerHTML = Object.keys(labels).filter((k) => data.values[k]).map((k) => {
+      const n = data.values[k].length, v = verdict(k);
+      const pill = v === "fine" ? '<span class="ds-pill ds-pill--ok">Fine</span>' : v ? '<span class="ds-pill ds-pill--warn">Too many</span>' : "";
+      return `<div><b>${n}</b><span>${labels[k]}</span>${pill}</div>`;
+    }).join("");
+    const colours = [].concat(data.values.background || [], data.values.textColor || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c.value));
+    const brand = colours.map((c) => ({ ...c, lch: DSBuilder.hexToOklch(c.value) })).filter((c) => c.lch[1] > 0.08 && c.lch[0] > 0.3 && c.lch[0] < 0.85).sort((a, b) => b.uses - a.uses)[0];
+    const font = (data.values.fontFamily || [])[0];
+    $("#brandBox").innerHTML = brand
+      ? `<i style="background:${esc(brand.value)}"></i><div><b>Your brand colour looks like ${esc(brand.value.toUpperCase())}</b><p style="font-size:var(--ds-text-sm)">It's the most-used colour that isn't grey${font ? `, and your main font is ${esc(font.value)}` : ""}. Use it as the starting point in step 2?</p></div><button class="ds-btn ds-btn--primary" id="useBrand" type="button">Use this colour →</button>`
+      : `<div><b>No clear brand colour found</b><p style="font-size:var(--ds-text-sm)">Your site is mostly greys. You'll choose a colour in step 2.</p></div>`;
+    const use = $("#useBrand");
+    if (use) use.addEventListener("click", () => {
+      const st = DSSite.store.get("dys-builder", {}) || {};
+      st.accent = brand.value.toLowerCase();
+      DSSite.store.set("dys-builder", st);
+      DSSite.markDone("check");
+      location.href = "builder.html";
+    });
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+/* ==========================================================================
+   interactions.css: 40 micro-interactions.
+   Every duration and easing comes from tokens.css, so the whole set speeds
+   up, slows down or switches off (prefers-reduced-motion) in one place.
+   Pair with js/interactions.js for the ones that need state.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   FEEDBACK
+   --------------------------------------------------------------------------- */
+
+/* Pulse to confirm: the control that was pressed confirms it worked. */
+.ds-pulse { position: relative; }
+.ds-pulse.is-confirmed {
+  --_bg: var(--ds-ok);
+  --_ink: var(--ds-on-color);
+  --_line: transparent;
+  animation: ds-pulse-pop var(--ds-dur-slow) var(--ds-ease-out);
+}
+.ds-pulse.is-confirmed::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ds-ok) 45%, transparent);
+  animation: ds-pulse-ring calc(var(--ds-dur-slow) * 1.6) var(--ds-ease-out) forwards;
+  pointer-events: none;
+}
+@keyframes ds-pulse-pop { 0% { transform: scale(1); } 35% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes ds-pulse-ring { to { box-shadow: 0 0 0 12px color-mix(in srgb, var(--ds-ok) 0%, transparent); } }
+
+/* Icon crossfade with blur: swap two icons through scale + blur, not a hard cut. */
+.ds-swap { position: relative; display: inline-grid; place-items: center; }
+.ds-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--ds-dur-base) var(--ds-ease-out),
+    transform var(--ds-dur-base) var(--ds-ease-out),
+    filter var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-swap > :nth-child(2),
+.ds-swap.is-swapped > :nth-child(1) { opacity: 0; transform: scale(0.5); filter: blur(4px); }
+.ds-swap.is-swapped > :nth-child(2) { opacity: 1; transform: none; filter: none; }
+
+/* Checkmark draw: the stroke draws itself, circle first, then the tick. */
+.ds-check circle, .ds-check path {
+  fill: none;
+  stroke: var(--ds-ok);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ds-check circle { stroke-dasharray: 152; stroke-dashoffset: 152; }
+.ds-check path { stroke-dasharray: 40; stroke-dashoffset: 40; }
+.ds-check.is-drawn circle { animation: ds-draw var(--ds-dur-slow) var(--ds-ease-out) forwards; }
+.ds-check.is-drawn path { animation: ds-draw var(--ds-dur-base) var(--ds-ease-out) calc(var(--ds-dur-slow) * 0.8) forwards; }
+@keyframes ds-draw { to { stroke-dashoffset: 0; } }
+
+/* Toast stack: new toasts push older ones back into a pile; hover fans them out. */
+.ds-toasts {
+  position: absolute;
+  inset: auto var(--ds-space-4) var(--ds-space-4);
+  display: grid;
+  pointer-events: none;
+}
+.ds-toast {
+  --i: 0;
+  grid-area: 1 / 1;
+  align-self: end;
+  display: flex;
+  gap: var(--ds-space-3);
+  align-items: center;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-md);
+  font-size: var(--ds-text-sm);
+  pointer-events: auto;
+  transform: translateY(calc(var(--i) * -10px)) scale(calc(1 - var(--i) * 0.05));
+  opacity: calc(1 - var(--i) * 0.25);
+  z-index: calc(10 - var(--i));
+  transition: transform var(--ds-dur-base) var(--ds-ease-out), opacity var(--ds-dur-base) var(--ds-ease-out);
+  animation: ds-toast-in var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-toasts:hover .ds-toast,
+.ds-toasts:focus-within .ds-toast {
+  transform: translateY(calc(var(--i) * -110%));
+  opacity: 1;
+}
+.ds-toast.is-leaving { animation: ds-toast-out var(--ds-dur-fast) var(--ds-ease-in) forwards; }
+@keyframes ds-toast-in { from { transform: translateY(100%); opacity: 0; } }
+@keyframes ds-toast-out { to { transform: translateY(30%) scale(0.95); opacity: 0; } }
+
+/* Live dot: a pulse reserved for things that are genuinely live. */
+.ds-live {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ds-ok);
+  flex: none;
+}
+.ds-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ds-live 2s var(--ds-ease-out) infinite;
+}
+@keyframes ds-live { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.8); opacity: 0; } }
+
+/* Doherty threshold: answer inside 400ms. Optimistic state now, skeleton when you can't. */
+.ds-skeleton {
+  border-radius: var(--ds-radius-sm);
+  background: linear-gradient(90deg, var(--ds-surface-2) 30%, color-mix(in srgb, var(--ds-surface-2) 40%, var(--ds-surface)) 50%, var(--ds-surface-2) 70%) 0 0 / 300% 100%;
+  animation: ds-shimmer 1.4s linear infinite;
+}
+@keyframes ds-shimmer { to { background-position: -150% 0; } }
+.ds-optimistic[aria-pressed="true"] { color: var(--ds-bad); }
+.ds-optimistic .ds-sync {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ds-ink-3);
+  opacity: 0;
+  transition: opacity var(--ds-dur-fast);
+}
+.ds-optimistic.is-syncing .ds-sync { opacity: 1; animation: ds-blink 0.8s ease-in-out infinite; }
+@keyframes ds-blink { 50% { opacity: 0.2; } }
+
+/* ---------------------------------------------------------------------------
+   TRANSITIONS
+   --------------------------------------------------------------------------- */
+
+/* Expand the same element: the card grows in place instead of swapping to a new view. */
+.ds-expand {
+  display: grid;
+  grid-template-rows: auto 0fr;
+  transition: grid-template-rows var(--ds-dur-base) var(--ds-ease-in-out);
+}
+.ds-expand[data-open="true"] { grid-template-rows: auto 1fr; }
+.ds-expand > :last-child { overflow: hidden; }
+.ds-expand > :last-child > * {
+  opacity: 0;
+  translate: 0 -4px;
+  transition: opacity var(--ds-dur-base) var(--ds-ease-out), translate var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-expand[data-open="true"] > :last-child > * { opacity: 1; translate: 0 0; transition-delay: calc(var(--ds-dur-fast) * 0.5); }
+
+/* Reveal with masks: content arrives behind a moving mask, not a fade from nothing. */
+.ds-reveal { clip-path: inset(100% 0 0 0 round var(--ds-radius-md)); }
+.ds-reveal.is-in { animation: ds-reveal var(--ds-dur-slow) var(--ds-ease-out) forwards; }
+.ds-reveal > * { scale: 1.08; transition: scale calc(var(--ds-dur-slow) * 2) var(--ds-ease-out); }
+.ds-reveal.is-in > * { scale: 1; }
+@keyframes ds-reveal { to { clip-path: inset(0 0 0 0 round var(--ds-radius-md)); } }
+
+/* Stage the focus: when one thing is active, everything else steps back. */
+.ds-stage > * { transition: opacity var(--ds-dur-base) var(--ds-ease-out), filter var(--ds-dur-base) var(--ds-ease-out), transform var(--ds-dur-base) var(--ds-ease-out); }
+.ds-stage:has(.is-focus) > :not(.is-focus) { opacity: 0.35; filter: saturate(0.4) blur(1px); }
+.ds-stage > .is-focus { transform: scale(1.04); box-shadow: var(--ds-shadow-lg); position: relative; z-index: 1; }
+
+/* Dark mode wipe: the new theme grows from the toggle as a circle. */
+.ds-wipe { position: relative; overflow: hidden; isolation: isolate; }
+.ds-wipe-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+  animation: ds-wipe calc(var(--ds-dur-slow) * 1.5) var(--ds-ease-in-out) forwards;
+}
+@keyframes ds-wipe { to { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); } }
+/* Page-level version, with the View Transitions API */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Delete collapse: fade the row first, then close the gap so the list doesn't jump. */
+.ds-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--ds-dur-base) var(--ds-ease-in-out) var(--ds-dur-fast), opacity var(--ds-dur-fast) var(--ds-ease-in), translate var(--ds-dur-fast) var(--ds-ease-in);
+}
+.ds-collapse > * { overflow: hidden; min-height: 0; }
+.ds-collapse.is-gone { grid-template-rows: 0fr; opacity: 0; translate: 24px 0; }
+
+/* Carousel depth: the centred card is closest; neighbours tilt back. JS sets --d. */
+.ds-carousel {
+  display: flex;
+  gap: var(--ds-space-3);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: var(--ds-space-4) 35%;
+  perspective: 800px;
+  scrollbar-width: none;
+}
+.ds-carousel::-webkit-scrollbar { display: none; }
+.ds-carousel > * {
+  --d: 0;   /* signed distance from centre, -1..1 (set by js) */
+  --a: 0;   /* the same distance without the sign, 0..1 */
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  transform: rotateY(calc(var(--d) * -28deg)) scale(calc(1 - var(--a) * 0.16));
+  opacity: calc(1 - var(--a) * 0.45);
+  transition: transform var(--ds-dur-fast) linear, opacity var(--ds-dur-fast) linear;
+}
+
+/* ---------------------------------------------------------------------------
+   DIRECT MANIPULATION
+   --------------------------------------------------------------------------- */
+
+/* Rubber band past the edge: resistance at the limit, spring back on release. */
+.ds-band { touch-action: pan-y; cursor: grab; user-select: none; }
+.ds-band.is-dragging { cursor: grabbing; transition: none; }
+.ds-band.is-releasing { transition: transform var(--ds-dur-slow) var(--ds-ease-spring); }
+
+/* Drag lift: picked-up items rise above the list. */
+.ds-sortable { display: grid; gap: var(--ds-space-2); }
+.ds-sortable > * {
+  touch-action: none;
+  cursor: grab;
+  transition: transform var(--ds-dur-base) var(--ds-ease-out), box-shadow var(--ds-dur-fast) var(--ds-ease-out), scale var(--ds-dur-fast) var(--ds-ease-out);
+}
+.ds-sortable > .is-lifted {
+  cursor: grabbing;
+  scale: 1.03;
+  rotate: -1deg;
+  box-shadow: var(--ds-shadow-lg);
+  z-index: 2;
+  position: relative;
+  transition: box-shadow var(--ds-dur-fast) var(--ds-ease-out), scale var(--ds-dur-fast) var(--ds-ease-out);
+}
+
+/* Swipe actions: drag a row left to show what you can do with it. */
+.ds-swipe { position: relative; overflow: hidden; border-radius: var(--ds-radius-md); }
+.ds-swipe-actions { position: absolute; inset: 0 0 0 auto; display: flex; }
+.ds-swipe-actions > * { width: 72px; border: 0; color: var(--ds-on-color); font: 600 var(--ds-text-xs) var(--ds-font-body); cursor: pointer; }
+.ds-swipe-row {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  transition: transform var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-swipe-row.is-dragging { transition: none; }
+
+/* Avatar fan-out: a tight stack that spreads when you ask about it. */
+.ds-avatars { display: flex; padding: 0; list-style: none; }
+.ds-avatars > * {
+  --i: 0;
+  width: 40px; height: 40px;
+  margin-left: -14px;
+  border-radius: 50%;
+  border: 2px solid var(--ds-surface);
+  display: grid; place-items: center;
+  font: 650 var(--ds-text-xs) var(--ds-font-body);
+  color: var(--ds-on-color);
+  transition: margin var(--ds-dur-base) var(--ds-ease-spring), transform var(--ds-dur-base) var(--ds-ease-spring);
+  transition-delay: calc(var(--i) * var(--ds-stagger));
+}
+.ds-avatars > :first-child { margin-left: 0; }
+.ds-avatars:hover > *, .ds-avatars:focus-within > * { margin-left: 6px; }
+.ds-avatars:hover > :first-child, .ds-avatars:focus-within > :first-child { margin-left: 0; }
+.ds-avatars > :hover { transform: translateY(-4px); }
+
+/* Hover lift: cards that can be opened rise a little and pick up the accent. */
+.ds-lift {
+  transition: transform var(--ds-dur-fast) var(--ds-ease-out), box-shadow var(--ds-dur-fast) var(--ds-ease-out), border-color var(--ds-dur-fast) var(--ds-ease-out);
+}
+.ds-lift:hover { transform: translateY(-3px); box-shadow: var(--ds-shadow-md); border-color: var(--ds-accent); }
+
+/* Row nudge: list rows lean toward the pointer to say "this is clickable". */
+.ds-nudge {
+  transition: transform var(--ds-dur-fast) var(--ds-ease-out), background-color var(--ds-dur-fast) var(--ds-ease-out);
+  border-radius: var(--ds-radius-md);
+}
+.ds-nudge:hover { transform: translateX(6px); background: var(--ds-accent-soft); }
+
+/* ---------------------------------------------------------------------------
+   DATA AND NUMBERS
+   --------------------------------------------------------------------------- */
+
+/* Number odometer: each digit rolls to its new value. */
+.ds-odo { display: inline-flex; font-variant-numeric: tabular-nums; overflow: hidden; line-height: 1.1; }
+.ds-odo-col { display: inline-block; height: 1.1em; overflow: hidden; }
+.ds-odo-col > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--ds-dur-story) var(--ds-ease-out);
+}
+.ds-odo-col > span > span { height: 1.1em; }
+
+/* Text decode: characters scramble, then settle left to right. */
+.ds-decode { font-family: var(--ds-font-mono); }
+.ds-decode .is-scrambled { color: var(--ds-accent); }
+
+/* Bar fill: bars grow to their value once they are in view. */
+.ds-bar { height: 8px; border-radius: var(--ds-radius-full); background: var(--ds-surface-2); overflow: hidden; }
+.ds-bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--ds-accent);
+  transition: width var(--ds-dur-story) var(--ds-ease-out);
+}
+.ds-bar.is-in > i { width: var(--v, 50%); }
+
+/* Count-up: a number climbs to its value when scrolled into view (js). */
+.ds-count { font-variant-numeric: tabular-nums; }
+
+/* Flow lines: dashes travel along a path to show direction. */
+.ds-flow { fill: none; stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 4 8; animation: ds-flow 1.4s linear infinite; }
+.ds-flow-track { fill: none; stroke: var(--ds-line); stroke-width: 2; }
+@keyframes ds-flow { to { stroke-dashoffset: -24; } }
+
+/* Marquee: a ticker that fades at the edges and stops when you want to read it. */
+.ds-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, var(--ds-ink) 12%, var(--ds-ink) 88%, transparent);
+}
+.ds-marquee > div {
+  display: flex;
+  gap: var(--ds-space-6);
+  width: max-content;
+  animation: ds-marquee 24s linear infinite;
+}
+.ds-marquee:hover > div, .ds-marquee:focus-within > div { animation-play-state: paused; }
+@keyframes ds-marquee { to { transform: translateX(-50%); } }
+
+/* ---------------------------------------------------------------------------
+   NAVIGATION AND DISCLOSURE
+   --------------------------------------------------------------------------- */
+
+/* Dropdown reveal: menus drop 6px into place, open on hover and on keyboard focus. */
+.ds-menu { position: relative; display: inline-block; }
+.ds-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 200px;
+  padding: var(--ds-space-2);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -6px;
+  transition: opacity var(--ds-dur-fast) var(--ds-ease-out), translate var(--ds-dur-fast) var(--ds-ease-out), visibility 0s linear var(--ds-dur-fast);
+  z-index: 20;
+}
+.ds-menu:hover .ds-menu-panel,
+.ds-menu:focus-within .ds-menu-panel {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+.ds-menu-panel a {
+  display: block;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-ink);
+  text-decoration: none;
+  transition: background-color var(--ds-dur-fast), color var(--ds-dur-fast);
+}
+.ds-menu-panel a:hover { background: var(--ds-accent-soft); color: var(--ds-accent); }
+
+/* Accordion: the plus turns into a cross, the answer opens smoothly. */
+.ds-accordion { border-bottom: 1px solid var(--ds-line); }
+.ds-accordion summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-space-4);
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.ds-accordion summary::-webkit-details-marker { display: none; }
+.ds-accordion summary::after {
+  content: "+";
+  font: 400 1.4rem/1 var(--ds-font-body);
+  color: var(--ds-accent);
+  transition: rotate var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-accordion[open] summary::after { rotate: 45deg; }
+.ds-accordion::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size var(--ds-dur-base) var(--ds-ease-in-out), content-visibility var(--ds-dur-base) allow-discrete;
+}
+.ds-accordion[open]::details-content { block-size: auto; }
+@supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } }
+
+/* Accent tabs: an indicator slides to the active tab and the panel takes its colour. */
+.ds-tabs { --accent: var(--ds-accent); }
+.ds-tablist { position: relative; display: flex; gap: var(--ds-space-1); border-bottom: 1px solid var(--ds-line); overflow-x: auto; }
+.ds-tablist button {
+  min-height: 44px;
+  padding: 0 var(--ds-space-3);
+  border: 0;
+  background: none;
+  color: var(--ds-ink-2);
+  font: 600 var(--ds-text-sm) var(--ds-font-body);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--ds-dur-fast);
+}
+.ds-tablist button[aria-selected="true"] { color: var(--accent); }
+.ds-tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  width: var(--w, 0);
+  translate: var(--x, 0) 0;
+  background: var(--accent);
+  transition: translate var(--ds-dur-base) var(--ds-ease-out), width var(--ds-dur-base) var(--ds-ease-out), background-color var(--ds-dur-base);
+}
+.ds-tabpanel {
+  padding: var(--ds-space-4);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%);
+  transition: background var(--ds-dur-base);
+}
+
+/* Hick's law: show the few choices people need, tuck the rest behind "More". */
+.ds-more-list { display: grid; gap: 2px; }
+.ds-more-list [data-extra] { display: none; }
+.ds-more-list.is-open [data-extra] { display: block; animation: ds-fade-up var(--ds-dur-base) var(--ds-ease-out); }
+@keyframes ds-fade-up { from { opacity: 0; translate: 0 4px; } }
+
+/* Fitts's law: grow the hit area without growing the visual. */
+.ds-hit { position: relative; }
+.ds-hit::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+
+/* ---------------------------------------------------------------------------
+   CONTROLS
+   --------------------------------------------------------------------------- */
+
+/* Toggle squash: the thumb stretches while pressed, then slides with a spring. */
+.ds-toggle {
+  --w: 48px; --h: 28px; --pad: 3px; --knob: calc(var(--h) - var(--pad) * 2); --stretch: 6px;
+  position: relative;
+  width: var(--w); height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-line);
+  cursor: pointer;
+  transition: background-color var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-toggle::after {
+  content: "";
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-on-color);
+  box-shadow: var(--ds-shadow-sm);
+  transition: left var(--ds-dur-base) var(--ds-ease-spring), width var(--ds-dur-fast) var(--ds-ease-out);
+}
+.ds-toggle:active::after { width: calc(var(--knob) + var(--stretch)); }
+.ds-toggle[aria-checked="true"] { background: var(--ds-ok); }
+.ds-toggle[aria-checked="true"]::after { left: calc(var(--w) - var(--knob) - var(--pad)); }
+.ds-toggle[aria-checked="true"]:active::after { left: calc(var(--w) - var(--knob) - var(--pad) - var(--stretch)); }
+
+/* Hold to confirm: destructive actions fill up while held, and drain if you let go early. */
+.ds-hold { position: relative; overflow: hidden; isolation: isolate; --_bg: var(--ds-bad-soft); --_ink: var(--ds-bad); --_line: transparent; }
+.ds-hold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ds-bad) 22%, transparent);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-hold.is-holding::before { transform: scaleX(1); transition: transform var(--hold, var(--ds-hold)) linear; }
+.ds-hold.is-done { --_bg: var(--ds-bad); --_ink: var(--ds-on-color); animation: ds-pulse-pop var(--ds-dur-slow) var(--ds-ease-out); }
+.ds-hold.is-done::before { transform: scaleX(0); transition: none; }
+
+/* Magnetic button: the button leans toward the pointer, the label a little further. */
+.ds-magnet { display: inline-block; padding: 24px; }
+.ds-magnet > * { transition: transform var(--ds-dur-slow) var(--ds-ease-spring); }
+.ds-magnet > * > span { display: inline-block; transition: transform var(--ds-dur-slow) var(--ds-ease-spring); }
+.ds-magnet.is-near > * , .ds-magnet.is-near > * > span { transition-duration: var(--ds-dur-fast); transition-timing-function: var(--ds-ease-out); }
+
+/* Tap pill glide: the active pill slides between options and stretches mid-travel. */
+.ds-segment {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line);
+}
+.ds-segment button {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: none;
+  color: var(--ds-ink-2);
+  font: 600 var(--ds-text-sm) var(--ds-font-body);
+  cursor: pointer;
+  transition: color var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-segment button[aria-checked="true"] { color: var(--ds-ink); }
+.ds-segment-pill {
+  position: absolute;
+  top: 4px; bottom: 4px; left: 0;
+  width: var(--w, 0);
+  translate: var(--x, 0) 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-sm);
+  transition: translate var(--ds-dur-slow) var(--ds-ease-spring), width var(--ds-dur-slow) var(--ds-ease-spring);
+}
+
+/* Search expand: a search icon opens into a field where it already is. */
+.ds-search {
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-surface);
+  overflow: hidden;
+  transition: width var(--ds-dur-base) var(--ds-ease-in-out), box-shadow var(--ds-dur-fast);
+}
+.ds-search > button { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 0; background: none; color: var(--ds-ink-2); cursor: pointer; }
+.ds-search > input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ds-ink); font: 400 16px var(--ds-font-body); opacity: 0; transition: opacity var(--ds-dur-fast); }
+.ds-search.is-open { width: min(260px, 100%); box-shadow: var(--ds-shadow-md); }
+.ds-search.is-open > input { opacity: 1; transition-delay: var(--ds-dur-fast); }
+
+/* Velocity tilt: the value bubble leans with the speed you drag, then rights itself. */
+.ds-tilt { position: relative; width: 100%; max-width: 260px; padding-top: 40px; }
+.ds-tilt input { width: 100%; accent-color: var(--ds-ink); }
+.ds-tilt output {
+  position: absolute;
+  top: 0;
+  left: var(--p, 50%);
+  translate: -50% 0;
+  rotate: var(--r, 0deg);
+  transform-origin: 50% 120%;
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-ink);
+  color: var(--ds-bg);
+  font: 600 var(--ds-text-sm) var(--ds-font-mono);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   MORE FEEDBACK AND TRANSITIONS
+   --------------------------------------------------------------------------- */
+
+/* Button to progress: the button you pressed becomes the progress bar for that job. */
+.ds-progress-btn { position: relative; overflow: hidden; isolation: isolate; min-width: 170px; }
+.ds-progress-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ds-accent-ink) 22%, transparent);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+  transition: transform var(--ds-dur-base) var(--ds-ease-out);
+}
+.ds-progress-btn > span { transition: opacity var(--ds-dur-fast), translate var(--ds-dur-fast); }
+.ds-progress-btn.is-busy { pointer-events: none; }
+
+/* Skeleton handoff: the skeleton and the real content share one layout, so the swap doesn't jump. */
+.ds-handoff { display: grid; }
+.ds-handoff > * { grid-area: 1 / 1; transition: opacity var(--ds-dur-slow) var(--ds-ease-out), filter var(--ds-dur-slow) var(--ds-ease-out); }
+.ds-handoff > .ds-handoff-real { opacity: 0; filter: blur(6px); }
+.ds-handoff.is-loaded > .ds-handoff-skel { opacity: 0; }
+.ds-handoff.is-loaded > .ds-handoff-real { opacity: 1; filter: none; }
+.ds-handoff.is-loaded .ds-handoff-real > * { animation: ds-fade-up var(--ds-dur-slow) var(--ds-ease-out) both; }
+.ds-handoff.is-loaded .ds-handoff-real > :nth-child(2) { animation-delay: 60ms; }
+.ds-handoff.is-loaded .ds-handoff-real > :nth-child(3) { animation-delay: 120ms; }
+
+/* Liquid heart: the heart fills from the bottom like liquid, then pops. */
+.ds-heart { border: 0; background: none; padding: 6px; cursor: pointer; color: var(--ds-bad); }
+.ds-heart svg { width: 64px; height: 64px; overflow: visible; }
+.ds-heart .outline { fill: none; stroke: var(--ds-ink-2); stroke-width: 1.6; transition: stroke var(--ds-dur-base); }
+.ds-heart .liquid { fill: currentColor; transform: translateY(26px); transition: transform calc(var(--ds-dur-slow) * 1.5) var(--ds-ease-out); }
+.ds-heart .wave { animation: ds-wave 1.2s linear infinite; }
+.ds-heart[aria-pressed="true"] .liquid { transform: translateY(-4px); }
+.ds-heart[aria-pressed="true"] .outline { stroke: currentColor; }
+.ds-heart[aria-pressed="true"] svg { animation: ds-pulse-pop var(--ds-dur-slow) var(--ds-ease-spring) calc(var(--ds-dur-slow) * 1.1); }
+@keyframes ds-wave { to { transform: translateX(-24px); } }
+
+/* Origin-aware menu: the menu grows out of the button that opened it. */
+.ds-omenu { position: relative; display: inline-block; }
+.ds-omenu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  min-width: 180px;
+  padding: var(--ds-space-1);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-lg);
+  transform-origin: var(--origin, top left);
+  scale: 0.85;
+  opacity: 0;
+  visibility: hidden;
+  transition: scale var(--ds-dur-fast) var(--ds-ease-out), opacity var(--ds-dur-fast) var(--ds-ease-out), visibility 0s linear var(--ds-dur-fast);
+  z-index: 20;
+}
+.ds-omenu-panel[data-side="right"] { right: 0; }
+.ds-omenu-panel[data-side="left"] { left: 0; }
+.ds-omenu.is-open .ds-omenu-panel { scale: 1; opacity: 1; visibility: visible; transition-delay: 0s; }
+.ds-omenu-panel button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: none;
+  color: var(--ds-ink);
+  font: 500 var(--ds-text-sm) var(--ds-font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.ds-omenu-panel button:hover, .ds-omenu-panel button:focus-visible { background: var(--ds-surface-2); box-shadow: none; }
+.ds-omenu-panel .is-danger { color: var(--ds-bad); }

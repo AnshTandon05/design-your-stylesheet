@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 4 · Get your stylesheet · Design your own stylesheet</title>
+<meta name="claude:search" content="Final step of a guided stylesheet maker: download one finished stylesheet.css with your colour, type, spacing and motion tokens plus only the micro-interactions you picked, with copy-paste HTML for each and three install steps. Like a CSS starter kit or design-system export.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/interactions.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  .ready { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--ds-space-5); align-items: start; }
+  @media (max-width: 900px) { .ready { grid-template-columns: minmax(0, 1fr); } }
+  .box { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); padding: var(--ds-space-5); display: grid; gap: var(--ds-space-4); }
+  .box h2 { font-size: var(--ds-text-xl); }
+  .files { display: grid; gap: var(--ds-space-3); }
+  .file { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--ds-space-3); align-items: center; padding: var(--ds-space-3) var(--ds-space-4); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-bg); }
+  .file .ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--ds-radius-sm); background: var(--ds-accent-soft); color: var(--ds-accent); font: 600 var(--ds-text-xs) var(--ds-font-mono); }
+  .file b { display: block; font: 500 var(--ds-text-sm) var(--ds-font-mono); }
+  .file small { color: var(--ds-ink-3); font-size: var(--ds-text-xs); }
+  .file .acts { display: flex; gap: 6px; }
+  @media (max-width: 520px) { .file { grid-template-columns: 44px minmax(0, 1fr); } .file .acts { grid-column: 1 / -1; } .file .acts .ds-btn { flex: 1; } }
+  .summary { display: grid; gap: 8px; margin: 0; }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--ds-line); font-size: var(--ds-text-sm); }
+  .summary div:last-child { border-bottom: 0; }
+  .summary dt { color: var(--ds-ink-2); }
+  .summary dd { margin: 0; text-align: right; font-weight: 500; }
+  .summary a { font-size: var(--ds-text-xs); margin-left: 8px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+  .steps3 { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--ds-space-4); counter-reset: s; }
+  .steps3 > li { counter-increment: s; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--ds-space-3); }
+  .steps3 > li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ds-accent); color: var(--ds-accent-ink); font: 600 var(--ds-text-sm) var(--ds-font-mono); }
+  .steps3 p { font-size: var(--ds-text-sm); }
+  .code { position: relative; margin-top: 8px; }
+  .code pre { margin: 0; padding: 14px 16px; padding-right: 84px; max-height: 320px; overflow: auto; background: var(--ds-surface-2); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); font: 400 var(--ds-text-xs)/1.6 var(--ds-font-mono); color: var(--ds-ink); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+  .code > .ds-btn { position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 0 12px; font-size: var(--ds-text-xs); }
+  .picks { display: grid; gap: var(--ds-space-2); }
+  .picks details { border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); }
+  .picks summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 52px; padding: 0 var(--ds-space-4); font-weight: 600; }
+  .picks summary::-webkit-details-marker { display: none; }
+  .picks summary::after { content: "+"; margin-left: auto; color: var(--ds-accent); font-size: 1.3rem; font-weight: 400; transition: rotate var(--ds-dur-base) var(--ds-ease-out); }
+  .picks details[open] summary::after { rotate: 45deg; }
+  .picks .body { padding: 0 var(--ds-space-4) var(--ds-space-4); display: grid; gap: 6px; }
+  .picks .body p { font-size: var(--ds-text-sm); }
+  .empty { padding: var(--ds-space-5); border: 1.5px dashed var(--ds-line); border-radius: var(--ds-radius-md); text-align: center; color: var(--ds-ink-2); font-size: var(--ds-text-sm); }
+  section.more { margin-top: var(--ds-space-7); }
+</style>
+</head>
+<body data-step="get">
+<header id="site-head"></header>
+
+<main class="wrap">
+  <div class="page-intro">
+    <span class="kicker"><span class="ds-pill ds-pill--ok">Step 4 of 4</span>About 2 minutes</span>
+    <h1>Your stylesheet is ready.</h1>
+    <p>Download the file, add two lines to your page, and paste in the interactions you picked. That's it.</p>
+  </div>
+
+  <div class="ready" id="get">
+    <div class="box">
+      <h2>1. Download your files</h2>
+      <div class="files" id="files"></div>
+      <p class="hint" id="dlHint" hidden><b>i</b><span>Downloads are blocked in this preview. Press <b>Copy</b> instead, paste into a new file and save it with the name shown.</span></p>
+    </div>
+    <div class="box">
+      <h2>What's inside</h2>
+      <dl class="summary" id="summary"></dl>
+    </div>
+  </div>
+
+  <section class="more box" aria-labelledby="how-h">
+    <h2 id="how-h">2. Add it to your website</h2>
+    <ol class="steps3">
+      <li><div><b>Put the files in your project folder</b><p>Next to your <code>index.html</code> is fine.</p></div></li>
+      <li><div><b>Paste these lines into your page</b><p>The first ones go inside <code>&lt;head&gt;</code>, the last ones just before <code>&lt;/body&gt;</code>.</p>
+        <div class="code"><pre id="install"></pre><button class="ds-btn ds-pulse" data-copy="#install" type="button"><span class="ds-swap"><span>Copy</span><span>✓ Copied</span></span></button></div></div></li>
+      <li><div><b>Use the classes</b><p>Buttons: <code>class="ds-btn ds-btn--primary"</code>. Cards: <code>ds-card</code>. Inputs: <code>ds-input</code>. Colours always come from tokens like <code>var(--ds-accent)</code>, never typed in by hand.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="more" aria-labelledby="picks-h">
+    <div class="box">
+      <h2 id="picks-h">3. Paste in your interactions</h2>
+      <p style="font-size:var(--ds-text-sm)">Open one, copy its HTML and paste it where you want it on your page. Change the words; keep the classes.</p>
+      <div class="picks" id="picks"></div>
+    </div>
+  </section>
+
+  <section class="more box" aria-labelledby="ai-h">
+    <h2 id="ai-h">Using an AI tool to build pages? <span class="ds-meta">Optional</span></h2>
+    <p style="font-size:var(--ds-text-sm)">Paste this at the start of your chat so it builds with your stylesheet instead of inventing new colours.</p>
+    <div class="code"><pre id="prompt" style="white-space:pre-wrap"></pre><button class="ds-btn ds-pulse" data-copy="#prompt" type="button"><span class="ds-swap"><span>Copy</span><span>✓ Copied</span></span></button></div>
+  </section>
+
+  <nav id="next-bar" data-href="#get" data-next="Download&lt;span class=&quot;nb-long&quot;&gt; stylesheet.css&lt;/span&gt; ↓" data-note="You're done. Change anything by going back a step."></nav>
+</main>
+
+<footer class="site-foot"><div class="wrap">Want to keep it tidy as it grows? <a data-guide="09-document-and-govern.md" href="guide/09-document-and-govern.md">Read how to document and look after it</a>.</div></footer>
+
+<script src="js/interactions.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/library.js"></script>
+<script src="js/site.js"></script>
+<script>
+{
+  DS.init();
+  const B = window.DSBuilder, L = window.DSLibrary, $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DEF = { accent: "#5b3df5", neutral: "cool", font: "product", base: 16, ratio: 1.25, radius: "soft", density: "regular", motion: "standard" };
+  const st = { ...DEF, ...(DSSite.store.get("dys-builder", {}) || {}) };
+  if (!B.FONTS[st.font]) st.font = DEF.font;
+  const picked = (DSSite.store.get("dys-picks", []) || []).map((id) => L.items.find((i) => i.id === id)).filter(Boolean);
+  const tokens = B.build(st);
+  const font = B.FONTS[st.font];
+  const needsJs = picked.some((i) => i.js);
+
+  /* Assemble stylesheet.css: tokens, then base, then only the picked interactions */
+  function stylesheet() {
+    const names = [], frames = [];
+    picked.forEach((i) => i.blocks.forEach((n) => { if (!names.includes(n)) names.push(n); }));
+    names.forEach((n) => L.blocks[n].keyframes.forEach((k) => { if (!frames.includes(k)) frames.push(k); }));
+    const line = "/* " + "=".repeat(74) + "\n";
+    let css = "/* stylesheet.css, made with Design your own stylesheet\n" +
+      "   Fonts: " + font.label + ". Load them with this line in your <head>:\n" +
+      '   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + font.gf + '&display=swap">\n' +
+      "   Interactions: " + (picked.length ? picked.map((i) => i.title).join(", ") : "none") + "\n" +
+      "   Sections: 1 tokens · 2 base · 3 interactions */\n\n";
+    css += line + "   1. TOKENS: change values here, never in the sections below\n   " + "=".repeat(74) + " */\n\n" + B.toCSS(tokens).trim() + "\n\n";
+    css += line + "   2. BASE: reset, type, buttons, cards, inputs, status pills\n   " + "=".repeat(74) + " */\n\n" + L.base.trim() + "\n";
+    if (names.length) {
+      css += "\n" + line + "   3. INTERACTIONS\n   " + "=".repeat(74) + " */\n\n";
+      if (frames.length) css += "/* Animations used below */\n" + frames.map((k) => L.keyframes[k].trim()).join("\n") + "\n\n";
+      css += names.map((n) => L.blocks[n].css.trim()).join("\n\n") + "\n";
+    }
+    return css;
+  }
+  const CSS = stylesheet();
+
+  let JS = null;
+  fetch("js/interactions.js").then((r) => r.ok ? r.text() : null).then((t) => { JS = t; }).catch(() => {});
+
+  /* Files */
+  const kb = (s) => (new Blob([s]).size / 1024).toFixed(1) + " KB";
+  const files = [{ name: "stylesheet.css", tag: "CSS", what: picked.length ? "Tokens, base styles and your " + picked.length + " interactions" : "Tokens and base styles", size: kb(CSS), get: () => CSS }];
+  if (needsJs) files.push({ name: "interactions.js", tag: "JS", what: "Makes the interactions respond. Needed by " + picked.filter((i) => i.js).length + " of your picks", size: "28 KB", get: () => JS });
+  $("#files").innerHTML = files.map((f, n) => `<div class="file"><span class="ic">${f.tag}</span><div><b>${f.name}</b><small>${esc(f.what)} · ${f.size}</small></div>
+    <div class="acts"><button class="ds-btn ds-btn--primary" type="button" data-dl="${n}">Download</button><button class="ds-btn ds-pulse" type="button" data-cp="${n}"><span class="ds-swap"><span>Copy</span><span>✓ Copied</span></span></button></div></div>`).join("");
+
+  function download(f) {
+    const text = f.get();
+    if (!text) { window.open("js/interactions.js", "_blank", "noopener"); return; }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: f.tag === "CSS" ? "text/css" : "text/javascript" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: f.name });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      DSSite.markDone("get");
+    } catch (e) { $("#dlHint").hidden = false; }
+    /* Sandboxed previews swallow downloads silently: always show the copy route there */
+    if (window.top !== window.self) $("#dlHint").hidden = false;
+  }
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); DS.pulse(btn); }
+    catch (e) { btn.closest(".code, .file").querySelector("pre, b").scrollIntoView({ block: "center" }); }
+  }
+  document.addEventListener("click", (e) => {
+    const d = e.target.closest("[data-dl]"), c = e.target.closest("[data-cp]"), p = e.target.closest("[data-copy]");
+    if (d) download(files[+d.dataset.dl]);
+    if (c) { const t = files[+c.dataset.cp].get(); if (t) copy(t, c); }
+    if (p) copy($(p.dataset.copy).textContent, p);
+    if (e.target.closest("#next-go")) { e.preventDefault(); download(files[0]); }
+  });
+
+  /* Summary */
+  const names = { neutral: { cool: "Cool", neutral: "Pure", warm: "Warm", brand: "Brand" }, radius: { sharp: "Sharp", soft: "Soft", round: "Round" }, density: { compact: "Compact", regular: "Regular", airy: "Airy" }, motion: { calm: "Calm", standard: "Standard", snappy: "Snappy" } };
+  const pass = B.report(tokens).filter((r) => r.ratio >= 4.5).length, total = B.report(tokens).length;
+  $("#summary").innerHTML = [
+    ["Brand colour", `<span class="sw" style="background:${esc(tokens.light.accent)}"></span>${esc(tokens.light.accent.toUpperCase())}` +
+      (tokens.light.accent.toLowerCase() !== st.accent.toLowerCase() ? `<br><small style="color:var(--ds-ink-3);font-weight:400">from ${esc(st.accent.toUpperCase())}, darkened so text on it stays readable</small>` : ""), "builder.html"],
+    ["Fonts", esc(font.label), "builder.html"],
+    ["Text size", `${st.base}px · scale ${st.ratio}`, "builder.html"],
+    ["Feel", `${names.radius[st.radius]} corners · ${names.density[st.density]} · ${names.motion[st.motion]} motion`, "builder.html"],
+    ["Readable text", pass === total ? `<span class="ds-pill ds-pill--ok">All ${total} pairs pass</span>` : `<span class="ds-pill ds-pill--warn">${total - pass} pairs fail</span>`, ""],
+    ["Interactions", picked.length ? `${picked.length} picked` : "None yet", "interactions.html"],
+    ["Light and dark", "Both included", ""]
+  ].map(([k, v, href]) => `<div><dt>${k}</dt><dd>${v}${href ? `<a href="${href}">Change</a>` : ""}</dd></div>`).join("");
+
+  /* Install lines */
+  $("#install").textContent =
+    '<!-- in <head> -->\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + font.gf + '&display=swap">\n<link rel="stylesheet" href="stylesheet.css">' +
+    (needsJs ? '\n\n<!-- just before </body> -->\n<script src="interactions.js"><\/script>\n<script>DS.init();<\/script>' : "");
+
+  /* Picks */
+  $("#picks").innerHTML = picked.length ? picked.map((i, n) => `<details${n === 0 ? " open" : ""}><summary>${esc(i.title)}<span class="ds-meta">${esc(i.group)}</span>${i.js ? "" : '<span class="ds-pill">CSS only</span>'}</summary>
+      <div class="body"><p>${esc(i.desc)}</p><div class="code"><pre id="h-${i.id}">${esc(i.html)}</pre><button class="ds-btn ds-pulse" data-copy="#h-${i.id}" type="button"><span class="ds-swap"><span>Copy</span><span>✓ Copied</span></span></button></div></div></details>`).join("")
+    : `<div class="empty">You haven't picked any interactions, so your stylesheet has tokens and base styles only. <a href="interactions.html">Pick some →</a></div>`;
+
+  /* Prompt for AI tools */
+  $("#prompt").textContent = `Build with my stylesheet.css only.
+- Colours, spacing, radius, shadows, fonts and durations come from its --ds- tokens, e.g. var(--ds-accent), var(--ds-space-4), var(--ds-dur-base). Never type a hex code, px font size or ms value.
+- Use its classes: ds-btn (with ds-btn--primary or ds-btn--quiet), ds-card, ds-input, ds-pill (ds-pill--ok, --warn, --bad for status).
+- The accent colour marks what to press. Green, amber and red mean status only, never decoration.
+- Light and dark both work from the same tokens; don't add colours for dark mode.` +
+    (picked.length ? `\n- These interactions are available, use the HTML pattern exactly: ${picked.map((i) => i.title).join(", ")}.` : "");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design your own stylesheet</title>
+<meta name="claude:search" content="A guided, four-step tool for making your own CSS stylesheet with no design background: check what your site uses, build colour, type, spacing and motion tokens one decision at a time, pick micro-interactions from a library, and get one finished stylesheet file with the code for each piece. Like a design system wizard or theme generator.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/interactions.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(40px, 7vw, 88px) 0 var(--ds-space-6); }
+  .hero h1 { font-size: clamp(2.3rem, 1.5rem + 3.2vw, 3.6rem); max-width: 13ch; }
+  .hero p { margin-top: var(--ds-space-4); font-size: var(--ds-text-lg); }
+  .hero .row { display: flex; gap: var(--ds-space-3); flex-wrap: wrap; align-items: center; margin-top: var(--ds-space-5); }
+  .hero .row .ds-btn--primary { min-height: 56px; padding: 0 28px; font-size: var(--ds-text-md); }
+  .file { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-xl); box-shadow: var(--ds-shadow-lg); overflow: hidden; }
+  .file header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--ds-line); font: 500 var(--ds-text-sm) var(--ds-font-mono); color: var(--ds-ink-2); }
+  .file header i { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-line); }
+  .file pre { margin: 0; padding: 18px 20px; font: 400 var(--ds-text-sm)/1.7 var(--ds-font-mono); color: var(--ds-ink-2); overflow: hidden; }
+  .file pre b { color: var(--ds-accent); font-weight: 500; }
+  .file pre em { color: var(--ds-ink-3); font-style: normal; }
+  .file footer { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--ds-line); background: var(--ds-surface-2); }
+  @media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body data-step="start">
+<header id="site-head"></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="ds-pill ds-pill--accent">4 steps · about 15 minutes · no design background needed</span>
+      <h1 style="margin-top:16px">Make your own stylesheet.</h1>
+      <p>Answer a few simple questions, pick the interactions you like, and walk away with one finished CSS file for your website or app. Every colour is checked for readability as you go.</p>
+      <div class="row">
+        <a class="ds-btn ds-btn--primary" href="check.html">Start →</a>
+        <a class="ds-btn ds-btn--quiet" href="builder.html">Starting from scratch? Skip to step 2</a>
+      </div>
+    </div>
+    <div class="file" aria-label="What you end up with">
+      <header><i></i><i></i><i></i><span>stylesheet.css · what you'll get</span></header>
+<pre><em>/* Your colours, fonts and spacing */</em>
+:root {
+  --ds-accent: <b>#5b3df5</b>;
+  --ds-font-body: <b>"Inter"</b>;
+  --ds-space-4: <b>16px</b>;
+  --ds-dur-fast: <b>160ms</b>;
+}
+<em>/* Buttons, cards, inputs, pills */</em>
+.ds-btn { … }
+<em>/* Only the interactions you picked */</em>
+.ds-toggle { … }
+.ds-toast { … }</pre>
+      <footer><span class="ds-pill ds-pill--ok">Light and dark</span><span class="ds-pill ds-pill--ok">Readable contrast</span><span class="ds-pill">One file</span></footer>
+    </div>
+  </div>
+
+  <style>
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-3); }
+    .steps a { display: grid; gap: 8px; align-content: start; padding: var(--ds-space-5); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); color: var(--ds-ink); text-decoration: none; }
+    .steps .n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ds-accent-soft); color: var(--ds-accent); font: 650 var(--ds-text-sm) var(--ds-font-mono); }
+    .steps b { font: 650 var(--ds-text-lg) var(--ds-font-display); }
+    .steps p { font-size: var(--ds-text-sm); }
+    .steps .ds-meta { margin-top: auto; }
+    @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+  <section aria-labelledby="how" style="padding: var(--ds-space-6) 0">
+    <h2 id="how" style="font-size:var(--ds-text-xl);margin-bottom:var(--ds-space-4)">How it works</h2>
+    <div class="steps">
+      <a class="ds-lift" href="check.html"><span class="n">1</span><b>Check</b><p>See what colours, fonts and spacing your current site uses. Skip it if you're starting fresh.</p><span class="ds-meta">Optional · 2 min</span></a>
+      <a class="ds-lift" href="builder.html"><span class="n">2</span><b>Build</b><p>Eight quick choices, one at a time: brand colour, fonts, corners and more. You see the result as you go.</p><span class="ds-meta">5 min</span></a>
+      <a class="ds-lift" href="interactions.html"><span class="n">3</span><b>Pick</b><p>Try the small animations that make an interface feel polished. Add the ones you like.</p><span class="ds-meta">5 min</span></a>
+      <a class="ds-lift" href="kit.html"><span class="n">4</span><b>Get it</b><p>Copy or download your finished stylesheet, with the code for each piece you picked.</p><span class="ds-meta">2 min</span></a>
+    </div>
+  </section>
+  <p class="hint" style="margin-bottom:var(--ds-space-8)"><b>Good to know:</b> your choices are saved in this browser as you go, so you can close the page and come back.</p>
+</main>
+
+<footer class="site-foot"><div class="wrap">Design your own stylesheet · MIT licence · Want the theory behind each step? <a data-guide="01-audit.md" href="guide/01-audit.md">Read the guide</a>.</div></footer>
+
+<script src="js/interactions.js"></script>
+<script src="js/site.js"></script>
+<script>DS.init();</script>
+</body>
+</html>

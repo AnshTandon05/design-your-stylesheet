@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "color-no-hex": [true, { "message": "Use a colour token (var(--ds-...)), not a hex value. Raw colours belong in css/tokens.css only." }],
+    "color-named": ["never", { "message": "Use a colour token instead of a named colour." }],
+    "function-disallowed-list": [["rgb", "rgba", "hsl", "hsla", "oklch", "lab", "lch"], { "message": "Define colours once in css/tokens.css and reference them with var()." }],
+    "declaration-property-value-disallowed-list": [
+      {
+        "/^transition/": ["/\\b[1-9][0-9.]*m?s\\b/"],
+        "font-family": ["/^(?!var\\(--ds-font-)/"]
+      },
+      { "message": "Use a motion token (var(--ds-dur-...)) or a font token (var(--ds-font-...))." }
+    ],
+    "declaration-property-unit-allowed-list": [
+      { "/^font-size$/": ["rem", "em", "%"] },
+      { "message": "Use a type token (var(--ds-text-...)) or rem." }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["css/tokens.css"],
+      "rules": {
+        "color-no-hex": null,
+        "function-disallowed-list": null,
+        "declaration-property-value-disallowed-list": null,
+        "declaration-property-unit-allowed-list": null
+      }
+    }
+  ]
+}

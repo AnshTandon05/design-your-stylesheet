@@ -1,0 +1,60 @@
+/* ==========================================================================
+   site.css: the chrome around the kit's own pages (header, step tracker,
+   page intro, next/back). Not part of the stylesheet you take away.
+   ========================================================================== */
+
+body { overflow-x: clip; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+/* Header: identical on every page */
+.site-head { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--ds-bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--ds-line); }
+.site-head .wrap { display: flex; align-items: center; gap: var(--ds-space-4); min-height: 60px; }
+.site-brand { flex: none; display: flex; align-items: center; gap: 10px; color: var(--ds-ink); text-decoration: none; font: 650 var(--ds-text-md) var(--ds-font-display); }
+.site-mark { width: 28px; height: 28px; flex: none; }
+.site-mark > rect:first-child { fill: var(--ds-accent); }
+.site-mark g { fill: none; stroke: var(--ds-accent-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.site-mark .sw { fill: var(--ds-accent-ink); }
+.stepper { display: flex; gap: 4px; margin: 0 0 0 auto; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.stepper a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border-radius: var(--ds-radius-full); color: var(--ds-ink-2); text-decoration: none; font: 600 var(--ds-text-sm) var(--ds-font-body); white-space: nowrap; }
+.stepper a:hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+.stepper .n { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ds-line); font: 600 var(--ds-text-xs) var(--ds-font-mono); color: var(--ds-ink-2); }
+.stepper .is-done .n { background: var(--ds-ok); border-color: var(--ds-ok); color: var(--ds-on-color); }
+.stepper [aria-current="step"] { background: var(--ds-accent-soft); color: var(--ds-ink); }
+.stepper [aria-current="step"] .n { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-accent-ink); }
+.stepper .opt { font-weight: 400; color: var(--ds-ink-3); }
+@media (max-width: 760px) {
+  .site-brand span { display: none; }
+  .stepper a:not([aria-current="step"]) .lbl { display: none; }
+  .stepper a { padding-right: 6px; }
+  .stepper [aria-current="step"] { padding-right: 12px; }
+}
+
+/* Page intro: what you'll do here, and how long it takes */
+.page-intro { display: grid; gap: var(--ds-space-3); padding: clamp(28px, 5vw, 56px) 0 var(--ds-space-5); max-width: 760px; }
+.page-intro .kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font: 500 var(--ds-text-sm) var(--ds-font-body); color: var(--ds-ink-3); }
+.page-intro h1 { font-size: var(--ds-text-3xl); }
+.page-intro p { font-size: var(--ds-text-lg); }
+.page-intro .why { font-size: var(--ds-text-sm); }
+
+/* Next / back: one obvious way forward */
+/* Always on screen: the one thing to press next */
+.next-bar { position: sticky; bottom: var(--ds-space-3); z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: var(--ds-space-3); flex-wrap: wrap; margin: var(--ds-space-7) 0 var(--ds-space-6); padding: var(--ds-space-3) var(--ds-space-4); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); box-shadow: var(--ds-shadow-lg); }
+.next-bar > :last-child { margin-left: auto; }
+.next-bar[hidden], .next-bar .nb-short { display: none; }
+@media (max-width: 600px) {
+  .next-bar .nb-long { display: none; }
+  .next-bar .nb-short { display: inline; }
+  .next-bar { flex-wrap: nowrap; }
+  .next-bar p { flex: 1; min-width: 0; font-size: var(--ds-text-xs); text-align: center; }
+  .next-bar .ds-btn { white-space: nowrap; }
+}
+.next-bar p { margin: 0; font-size: var(--ds-text-sm); }
+.next-bar .ds-btn--primary { min-height: 48px; padding: 0 22px; font-size: var(--ds-text-md); }
+/* Labels are built from several spans; the button's flex gap would split "Next" from ": Step name" */
+.next-bar .ds-btn { gap: 0; }
+.site-foot { padding: var(--ds-space-6) 0 var(--ds-space-8); border-top: 1px solid var(--ds-line); color: var(--ds-ink-3); font-size: var(--ds-text-sm); }
+
+/* A small "what is this" note that stays out of the way */
+.hint { display: flex; gap: 10px; align-items: start; padding: 12px 14px; border-radius: var(--ds-radius-md); background: var(--ds-accent-soft); color: var(--ds-ink); font-size: var(--ds-text-sm); }
+.hint b { flex: none; }
+.hint[hidden] { display: none; }
