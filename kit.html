@@ -146,7 +146,7 @@
 
   /* Files */
   const kb = (s) => (new Blob([s]).size / 1024).toFixed(1) + " KB";
-  const files = [{ name: "stylesheet.css", tag: "CSS", what: picked.length ? "Tokens, base styles and your " + picked.length + " interactions" : "Tokens and base styles", size: kb(CSS), get: () => CSS }];
+  const files = [{ name: "stylesheet.css", tag: "CSS", what: picked.length ? "Tokens, base styles and your " + (picked.length === 1 ? "1 interaction" : picked.length + " interactions") : "Tokens and base styles", size: kb(CSS), get: () => CSS }];
   if (needsJs) files.push({ name: "interactions.js", tag: "JS", what: "Makes the interactions respond. Needed by " + picked.filter((i) => i.js).length + " of your picks", size: "28 KB", get: () => JS });
   $("#files").innerHTML = files.map((f, n) => `<div class="file"><span class="ic">${f.tag}</span><div><b>${f.name}</b><small>${esc(f.what)} · ${f.size}</small></div>
     <div class="acts"><button class="ds-btn ds-btn--primary" type="button" data-dl="${n}">Download</button><button class="ds-btn ds-pulse" type="button" data-cp="${n}"><span class="ds-swap"><span>Copy</span><span>✓ Copied</span></span></button></div></div>`).join("");
